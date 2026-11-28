@@ -27,6 +27,7 @@ const CONFIG = {
 
 let sb = null, accessToken = null, currentUserId = null, currentUserRow = null, lastServerSnapshot = null;
 let saveTimer = null, initialized = false, initPromise = null, flushHooksInstalled = false;
+let lastEventTimeMap = new Map();
 
 const hooks = window.ElkaClientHooks = window.ElkaClientHooks || {};
 
@@ -203,6 +204,12 @@ function trackEvent(eventName, payload){
     warn('Unknown event ignored:', eventName);
     return false;
   }
+  const now = Date.now();
+  const lastTime = lastEventTimeMap.get(eventName) || 0;
+  if(now - lastTime < 3000) {
+    return false;
+  }
+  lastEventTimeMap.set(eventName, now);
   if(pendingEvents.length >= 100) pendingEvents.shift();
   pendingEvents.push({
     event: eventName,
@@ -320,6 +327,7 @@ async function init(){
   if(initialized) return { ok:true, userId:currentUserId, user:currentUserRow };
   if(initPromise) return initPromise;
   initPromise = (async()=>{
+    if(sb && currentUserId) return { ok:true, userId:currentUserId, user:currentUserRow };
     sb = createSupabaseClient(null);
     const tg = getTg();
     if(!tg){ warn('Telegram.WebApp not found'); dispatch('elka:backend-offline',{reason:'no_telegram'}); return { ok:false, reason:'no_telegram' }; }
