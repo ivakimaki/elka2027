@@ -15,6 +15,37 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     if(logBuffer.length>MAX_LOG_LINES) logBuffer.shift();
   }
   var origLog=console.log, origWarn=console.warn, origError=console.error;
+  // Перехват window.fetch для запросов на supabase.co
+  if(typeof window.fetch==='function'){
+    var origFetch=window.fetch;
+    window.fetch=function(input, init){
+      var url=typeof input==='string'?input:(input&&input.url?input.url:'');
+      var isSupabase=url.indexOf('supabase.co')>=0;
+      var method=(init&&init.method?init.method:'GET').toUpperCase();
+      var ep='';
+      try{ var u=new URL(url,location.origin); ep=u.pathname; }catch(e){ ep=url; }
+      return origFetch.apply(this,arguments).then(function(resp){
+        if(isSupabase){
+          var status=resp.status;
+          if(status>=400){
+            resp.clone().text().then(function(bodyText){
+              var errSnippet='[FETCH ERROR] '+method+' '+ep+' -> HTTP '+status;
+              if(bodyText) errSnippet+=' | Body: '+bodyText.slice(0,250);
+              console.error(errSnippet);
+            }).catch(function(){});
+          } else {
+            console.log('[FETCH OK] '+method+' '+ep+' -> HTTP '+status);
+          }
+        }
+        return resp;
+      }).catch(function(err){
+        if(isSupabase){
+          console.error('[FETCH EXCEPTION] '+method+' '+ep+' -> '+(err&&err.message?err.message:err));
+        }
+        throw err;
+      });
+    };
+  }
   console.log=function(){addLog('LOG',arguments);origLog.apply(console,arguments);};
   console.warn=function(){addLog('WARN',arguments);origWarn.apply(console,arguments);};
   console.error=function(){addLog('ERROR',arguments);origError.apply(console,arguments);};

@@ -478,9 +478,17 @@ async function createInvoice(params){
   const body = Object.assign({},params||{});
   if(body.message) body.message = String(body.message).slice(0,40);
   log('create-invoice',body);
-  const data = await invokeFn('create-invoice',body);
-  if(!data || !data.invoice_link) throw new Error('No invoice_link');
-  return data;
+  try{
+    const data = await invokeFn('create-invoice',body);
+    if(!data || !data.invoice_link) throw new Error('No invoice_link');
+    return data;
+  }catch(err){
+    const errMsg = err && err.message ? err.message : String(err);
+    const detailed = err && err.details && (err.details.error || err.details.message) ? (err.details.error || err.details.message) : errMsg;
+    errorLog('createInvoice failed:', detailed);
+    toast('Не удалось создать инвойс: ' + detailed);
+    throw err;
+  }
 }
 
 function openInvoice(link, payload){
