@@ -439,6 +439,8 @@ create policy visits_sel on visits for select using (auth.uid()::text = owner_id
 
 ### 7.2 Что НЕ работает / ближайшие задачи 🚨
 
+> **Статус деплоя и проверки v15.1:** Цепочка оплаты инвойсов через Telegram Stars (`create-invoice` и `tg-webhook`) полностью синхронизирована с фронтендом. Передаются корректные поля, access_token и обрабатывается статус successful_payment.
+
 > **Статус деплоя и проверки v15.1:** Edge Functions `tg-auth` и `do-water` обновлены и готовы к деплою в Supabase. При входе через Telegram Mini App в диагностике 🔍 фиксируется `initialized: true`. Однократное событие `app_open` регистрируется на сервере в `tg-auth`, а клик по кнопке «Полить» выполняет Edge Function `do-water` и записывает событие `water` в таблицу `events`.
 
 > **Контекст:** ранее обнаруживались и исправлялись проблемы: файл был назван
