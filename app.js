@@ -268,7 +268,7 @@ if(pt && state.isGuest && currentFriend && currentFriend.owner===String(pt.tg_id
 }).catch(()=>{});
 }
 },
-patchSnapshot:(patch)=>applyServerState(patch,true),
+patchSnapshot:(patch,meta)=>applyServerState(patch,true,meta),
 showToast:(text)=>showToast(text),
 playWaterAnimation:()=>spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200),
 onVisitResult:(data,meta)=>{
