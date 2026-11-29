@@ -331,7 +331,13 @@ async function init(){
     sb = createSupabaseClient(null);
     const tg = getTg();
     if(!tg){ warn('Telegram.WebApp not found'); dispatch('elka:backend-offline',{reason:'no_telegram'}); return { ok:false, reason:'no_telegram' }; }
-    try{ tg.ready(); tg.expand(); }catch(_){}
+    try{
+      tg.ready();
+      tg.expand();
+      if(typeof tg.disableVerticalSwipes==='function') tg.disableVerticalSwipes();
+      if(typeof tg.setHeaderColor==='function') tg.setHeaderColor('#050914');
+      if(typeof tg.setBackgroundColor==='function') tg.setBackgroundColor('#050914');
+    }catch(_){}
     const initData = tg.initData;
     if(!initData){ warn('initData empty'); dispatch('elka:backend-offline',{reason:'empty_init_data'}); return { ok:false, reason:'empty_init_data' }; }
     try{
