@@ -115,6 +115,8 @@ function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i
 function waterRemaining(){ return Math.max(0,WATER_CONFIG.dailyLimit-((state.waterDay===todayStr())?state.waterCount:0)); }
 function liveWaterRemaining(){ return Math.max(0,WATER_CONFIG.liveDailyLimit-((state.liveWaterDay===todayStr())?state.liveWaterCount:0)); }
 function msUntilMidnight(){ const n=new Date(); const m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0); return m-n; }
+function msUntilUtcMidnight(){ const n=new Date(); const m=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1,0,0,0); return m-n.getTime(); }
+function fmtHM(ms){ const s=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(s/3600); const m=Math.floor((s%3600)/60); return `${String(h).padStart(2,"0")}ч ${String(m).padStart(2,"0")}м`; }
 function fmtHMS(ms){ const s=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(s/3600); const m=Math.floor((s%3600)/60); const sec=s%60; return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`; }
 function getDailyGiftKind(){ return GIFT_ITEMS[hashStr(dailyKey())%GIFT_ITEMS.length].kind; }
 function giftEffectivePrice(g){ const ps=discountedStars(g.price); if(g.kind!==getDailyGiftKind()) return ps; const pd=Math.max(1,Math.round(g.price*0.75)); return Math.min(ps,pd); }
@@ -186,7 +188,10 @@ for(const k in data.unlockedStarColors) if(STAR_COLORS[k] && data.unlockedStarCo
 }
 if(data.waterDay!==undefined) state.waterDay=data.waterDay||"";
 if(data.waterCount!==undefined) state.waterCount=Number(data.waterCount)||0;
-if(data.waterCdEnd!==undefined) state.waterCdEnd=parseTs(data.waterCdEnd);
+if(data.waterCdEnd!==undefined){
+  const srvCd=parseTs(data.waterCdEnd);
+  state.waterCdEnd=isPatch?Math.max(srvCd,Date.now()+WATER_CONFIG.cooldownMs):srvCd;
+}
 if(data.liveWaterDay!==undefined) state.liveWaterDay=data.liveWaterDay||"";
 if(data.liveWaterCount!==undefined) state.liveWaterCount=Number(data.liveWaterCount)||0;
 if(data.dailyLastDate!==undefined) state.dailyLastDate=data.dailyLastDate||"";
@@ -1200,7 +1205,7 @@ waterInFlight=true;
 try{
 const data=await window.ElkaBackend.water();
 const cdTs=data && data.user && data.user.water_cd_end ? parseTs(data.user.water_cd_end) : 0;
-state.waterCdEnd=cdTs>Date.now()?cdTs:(Date.now()+WATER_CONFIG.cooldownMs);
+state.waterCdEnd=Math.max(cdTs,Date.now()+WATER_CONFIG.cooldownMs);
 syncUI();
 showToast(`💧 +${WATER_CONFIG.lights} огонь, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth}`);
 }catch(err){
@@ -1361,7 +1366,8 @@ const secsLeft=Math.ceil((state.waterCdEnd-now)/1000);
 btnWater.textContent=lRem>0?`⏳ ${secsLeft}с · ⚡ ускорить (${liveCost} ⭐)`:`⏳ ${secsLeft}с`;
 } else if(wRem<=0){
 btnWater.classList.add("cd");
-btnWater.textContent=lRem>0?`💧 лимит · ⚡ ускорить (${liveCost} ⭐)`:`💧 лимит · завтра`;
+const resetIn=fmtHM(msUntilUtcMidnight());
+btnWater.textContent=lRem>0?`💧 ${resetIn} · ⚡ ${liveCost} ⭐`:`💧 лимит · через ${resetIn}`;
 } else {
 btnWater.classList.remove("cd");
 btnWater.textContent=`💧 Полить`;
