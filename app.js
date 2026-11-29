@@ -851,7 +851,8 @@ updateFx(dt);
 function syncUI(){
 const isMaxTree=state.treeLevel>=TREE_LEVELS.length;
 document.getElementById("lblHeight").textContent=isMaxTree?`🌲 ${TREE_CONFIG.growthCm} см · МАКС ✓`:`🌲 Ур.${state.treeLevel} · ${TREE_CONFIG.growthCm} см`;
-document.getElementById("lblLightsCount").textContent=LIGHT_CONFIG.count>=MAX_LIGHTS?"МАКС ✓":`${LIGHT_CONFIG.count} огн.`;
+const displayLights=(state.isGuest && currentFriend)?(Number(currentFriend.lights)||0):LIGHT_CONFIG.count;
+document.getElementById("lblLightsCount").textContent=displayLights>=MAX_LIGHTS?"МАКС ✓":`${displayLights} огн.`;
 document.getElementById("lblSparks").textContent=`🔥 ${fmtNum(state.sparks)}`;
 document.getElementById("btnTabStar").innerHTML=topStarSvg(14,"#f5b82e")+` <span id="starLvlBadge">ур.${state.starLevel}</span>`;
 const progRow=document.getElementById("progRow");
