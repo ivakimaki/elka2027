@@ -80,6 +80,7 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     '<button data-act="grow" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#1d6fa5,#144d75);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🌲 +1 уровень и +20 огней</button>'+
     '<button data-act="star5" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">⭐ Звезда ур. 5</button>'+
     '<button data-act="fireworks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎆 Салют сейчас</button>'+
+    '<button data-act="demofriends" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">👥 Тестовые друзья</button>'+
     '<button data-act="reset" style="padding:8px;border-radius:8px;border:none;background:rgba(220,38,38,0.25);color:#fca5a5;font-weight:600;font-size:12px;cursor:pointer;">♻ Полный сброс</button>'+
     '<button data-act="reload" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.08);color:#cbd5e1;font-weight:600;font-size:12px;cursor:pointer;">🔄 Reload</button>';
     document.body.appendChild(p);
@@ -102,6 +103,16 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
       else if(act==="grow"){ if(state.treeLevel<TREE_LEVELS.length){ var need=TREE_LEVELS[state.treeLevel-1].need; gainWarmth(need); addLights(20); markDirty(); syncUI(); log2("Ёлка +1 уровень, огней +20"); } else log2("Уже максимальный уровень"); }
       else if(act==="star5"){ state.starLevel=5; markDirty(); syncUI(); log2("Звезда ур. 5 установлена"); }
       else if(act==="fireworks"){ if(typeof fireworksActive!=="undefined"){ fireworksActive=true; fireworksStartTime=performance.now(); fireworksNextBurst=0; log2("Салют запущен (22 сек)"); } }
+      else if(act==="demofriends"){
+        var dummy = [
+          {owner:"u101",name:"Аня",emoji:"🌲",heightCm:215,lights:68,starLevel:5,newGift:true,lastVisit:Date.now()},
+          {owner:"u202",name:"Макс",emoji:"🎄",heightCm:150,lights:41,starLevel:3,newGift:false,lastVisit:Date.now()-1000},
+          {owner:"u303",name:"Даша",emoji:"✨",heightCm:95,lights:22,starLevel:2,newGift:true,lastVisit:Date.now()-2000}
+        ];
+        try{ localStorage.setItem("visited_trees", JSON.stringify(dummy)); }catch(e){}
+        if(typeof renderFriendsCarousel==="function") renderFriendsCarousel();
+        log2("Тестовые друзья записаны");
+      }
       else if(act==="reset"){
         localStorage.removeItem("santa_last_date");
         localStorage.removeItem("santa_total");

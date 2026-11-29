@@ -1124,7 +1124,8 @@ let backendFriendsCache=[], friendsLoadedOnce=false, friendsFetching=false;
 function getFriendsTrees(){
 const visited=loadVisitedTrees()||[];
 const byOwner=new Map();
-if(isBackendReady()){
+if(typeof USE_BACKEND!=="undefined" && USE_BACKEND){
+if(!isBackendReady()) return [];
 backendFriendsCache.forEach(t=>byOwner.set(String(t.owner),{...t}));
 visited.forEach(v=>{
 if(!/^\d+$/.test(String(v.owner))) return;
