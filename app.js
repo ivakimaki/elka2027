@@ -252,7 +252,10 @@ newGift:false
 };
 currentFriend=entry;
 recordVisit(entry);
+state.sceneReady=true;
 setGuestMode(true, opts||{});
+LIGHT_CONFIG.count=currentFriend.lights;
+syncUI();
 }
 window.ElkaClientHooks=window.ElkaClientHooks||{};
 Object.assign(window.ElkaClientHooks,{
@@ -1171,11 +1174,29 @@ saveVisitedTrees(trees);
 }
 function openFriendFromCarousel(t, openGifts){
 if(isBackendReady() && /^\d+$/.test(String(t.owner))){
-openFriendTree(t,{preserveSheets:false});
-if(openGifts) toggleSheet("sheetGifts");
-window.ElkaBackend.visit(String(t.owner),{source:"carousel",openGifts:!!openGifts}).catch(()=>{
-return window.ElkaBackend.getPublicTree(String(t.owner)).then(pt=>{
+state.sceneReady=false;
+setGuestMode(true,{preserveSheets:!!openGifts});
+window.ElkaBackend.visit(String(t.owner),{source:"carousel",openGifts:!!openGifts}).then(data=>{
+const pt=data && data.publicTree ? data.publicTree : null;
+if(pt){ openFriendTree(pt,{preserveSheets:!!openGifts}); state.sceneReady=true; }
+else {
+window.ElkaBackend.getPublicTree(String(t.owner)).then(pt2=>{
+if(pt2){ openFriendTree(pt2,{preserveSheets:!!openGifts}); }
+else { openFriendTree(t,{preserveSheets:!!openGifts}); }
+state.sceneReady=true;
+}).catch(()=>{
+openFriendTree(t,{preserveSheets:!!openGifts});
+state.sceneReady=true;
+});
+}
+}).catch(()=>{
+window.ElkaBackend.getPublicTree(String(t.owner)).then(pt=>{
 if(pt) openFriendTree(pt,{preserveSheets:!!openGifts});
+else openFriendTree(t,{preserveSheets:!!openGifts});
+state.sceneReady=true;
+}).catch(()=>{
+openFriendTree(t,{preserveSheets:!!openGifts});
+state.sceneReady=true;
 });
 });
 return;
