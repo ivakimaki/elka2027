@@ -1134,11 +1134,36 @@ if(shareBtn) shareBtn.addEventListener("click",()=>{ if(typeof updateShareLinkUI
 box.appendChild(empty);
 return;
 }
+function miniTreeSvg(t){
+const lvl=Math.max(1,Math.min(11,Number(t.treeLevel)||1));
+const tiers=lvl<=2?2:(lvl<=5?3:(lvl<=8?4:5));
+const palObj=PALETTES[t.palette]||PALETTES.champagne;
+const c1=palObj.colors[0].mid, c2=palObj.colors[palObj.colors.length-1].mid;
+let cones="";
+for(let i=0;i<tiers;i++){
+const frac=i/tiers;
+const yBot=46-i*(30/tiers);
+const yTop=yBot-(34/tiers)-3;
+const halfW=16*(1-frac*0.62);
+cones+=`<polygon points="22,${yTop.toFixed(1)} ${(22-halfW).toFixed(1)},${yBot.toFixed(1)} ${(22+halfW).toFixed(1)},${yBot.toFixed(1)}" fill="${i%2===0?"#165b33":"#1b6e3e"}"/>`;
+}
+let dots="";
+const dotCount=Math.min(10,Math.max(2,Math.round((t.lights||4)/14)));
+for(let j=0;j<dotCount;j++){
+const u=(j+0.5)/dotCount;
+const dy=43-u*27;
+const dx=22+Math.sin(j*2.4)*11*(1-u*0.65);
+dots+=`<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="1.6" fill="${j%2===0?c1:c2}"/>`;
+}
+const topY=46-tiers*(30/tiers)-3;
+const starEl=(t.starLevel||0)>=1?`<circle cx="22" cy="${Math.max(5,topY).toFixed(1)}" r="${t.starLevel>=4?3.4:2.5}" fill="#fde047"/>`:"";
+return `<svg width="44" height="54" viewBox="0 0 44 54" style="flex-shrink:0;background:rgba(5,10,22,.65);border-radius:10px;border:1px solid rgba(255,255,255,.08);"><rect x="19.5" y="45" width="5" height="6" rx="1" fill="#4a2c18"/>${cones}${dots}${starEl}</svg>`;
+}
 trees.forEach(t=>{
 const card=document.createElement("div");
 card.className="friend-card";
 const badgeTxt=t.giftCount>0?`🎁 подарков: ${t.giftCount}`:(t.newGift?'🎁 новый подарок!':'');
-card.innerHTML=`<div class="friend-name">${t.emoji||"🎄"} ${t.name}</div><div class="friend-stats">${t.heightCm} см · ${t.lights} огн.<br>${topStarSvg(11,"#f5b82e")} ур.${t.starLevel}</div><div class="friend-badge">${badgeTxt}</div><div class="friend-actions"><button class="friend-btn visit">Зайти</button><button class="friend-btn gift">🎁</button><button class="friend-btn stargift">${topStarSvg(12,"#e9d5ff")}</button></div>`;
+card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;">${miniTreeSvg(t)}<div style="min-width:0;"><div class="friend-name" style="overflow:hidden;text-overflow:ellipsis;">${t.name}</div><div class="friend-stats">${t.heightCm} см · ${t.lights} огн.<br>${topStarSvg(11,"#f5b82e")} ур.${t.starLevel}</div></div></div><div class="friend-badge">${badgeTxt}</div><div class="friend-actions"><button class="friend-btn visit">Зайти</button><button class="friend-btn gift">🎁</button><button class="friend-btn stargift">${topStarSvg(12,"#e9d5ff")}</button></div>`;
 card.querySelector(".visit").addEventListener("click",()=>openFriendFromCarousel(t,false));
 card.querySelector(".gift").addEventListener("click",()=>openFriendFromCarousel(t,true));
 card.querySelector(".stargift").addEventListener("click",()=>{
