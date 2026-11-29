@@ -109,7 +109,7 @@ function getDiscount(){ return Date.now()<state.discountEnd ? (1-SANTA_CONFIG.di
 function discountedStars(cost){ return Math.max(1,Math.ceil(cost*getDiscount())); }
 function fmtNum(n){ if(n>=1e6) return (n/1e6).toFixed(1)+"М"; if(n>=1000) return (n/1000).toFixed(1)+"к"; return String(n); }
 
-function dateStrOffset(d){ const x=new Date(Date.now()-d*86400000); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; }
+function dateStrOffset(d){ return new Date(Date.now()-d*86400000).toISOString().slice(0,10); }
 function todayStr(){ return dateStrOffset(0); }
 function dailyKey(){ return todayStr(); }
 function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return Math.abs(h); }
