@@ -537,9 +537,16 @@ async function buyLiveWater(){
 
 async function getDonorIds(){
   if(!sb || !currentUserId) return [];
-  const { data,error } = await sb.from('gifts').select('donor_id').eq('owner_id',currentUserId);
-  if(error) throw error;
-  return Array.from(new Set((data||[]).map(x=>x.donor_id).filter(Boolean)));
+  const ids = new Set();
+  const [gRes, sgRes, vRes] = await Promise.all([
+    sb.from('gifts').select('donor_id').eq('owner_id',currentUserId),
+    sb.from('star_gifts').select('donor_id').eq('owner_id',currentUserId),
+    sb.from('visits').select('owner_id').eq('visitor_id',currentUserId),
+  ]);
+  (gRes.data||[]).forEach(x=>{ if(x.donor_id) ids.add(String(x.donor_id)); });
+  (sgRes.data||[]).forEach(x=>{ if(x.donor_id) ids.add(String(x.donor_id)); });
+  (vRes.data||[]).forEach(x=>{ if(x.owner_id) ids.add(String(x.owner_id)); });
+  return Array.from(ids);
 }
 
 async function getTreesPreview(ids){
