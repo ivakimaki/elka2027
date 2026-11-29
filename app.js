@@ -877,7 +877,31 @@ row.innerHTML=`<div class="star-info"><div class="star-title">Ур. ${toShow.lvl
 row.addEventListener("click",()=>{
 if(toShow.isMax){ showToast(`⭐ Максимальный уровень уже установлен!`,true); return; }
 if(toShow.type==="sparks"){
-if(state.sparks<toShow.cost){ showToast(`Не хватает Искр: нужно ${toShow.cost} 🔥`,true); return; }
+if(state.sparks<toShow.cost){
+const altStarsCost = toShow.lvl === 1 ? 10 : 25;
+const dc = discountedStars(altStarsCost);
+const dNow = getDiscount();
+const confPrice = dNow < 1 ? `${dc} ⭐ <s style="opacity:0.55">${altStarsCost}</s>` : `${dc} ⭐`;
+showConfirm({
+title:`${topStarSvg(18,"#f5b82e")} ${toShow.title}`,
+desc:`Не хватает Искр. Откройте сразу за ⭐ или накопите Искры бесплатно!\nУровень звезды останется навсегда.`,
+price:confPrice, okText:"Купить",
+onOk:async()=>{
+if(isBackendReady()){
+try{
+const status = await window.ElkaBackend.buyStarLevel(toShow.lvl);
+if(status === "paid") revealStar(toShow.lvl, null);
+}catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
+return;
+}
+showToast(`⭐ Установлена звезда: «${toShow.title}» (демо, ${dc} ⭐)!`,true); revealStar(toShow.lvl,null);
+},
+onCancel:()=>{
+showToast(`Не хватает Искр: нужно ${toShow.cost} 🔥`,true);
+}
+});
+return;
+}
 state.sparks-=toShow.cost; markDirty();
 showToast(`⭐ Установлена звезда: «${toShow.title}»!`,true);
 revealStar(toShow.lvl,null);
