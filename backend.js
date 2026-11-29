@@ -535,6 +535,16 @@ async function buyLiveWater(){
   return openInvoice(inv.invoice_link,{ item_type:'live_water', amount:inv.amount, token:inv.token });
 }
 
+async function buyPalette(kind){
+  const inv = await createInvoice({ item_type:'palette', kind:String(kind) });
+  return openInvoice(inv.invoice_link,{ item_type:'palette', kind:String(kind), amount:inv.amount, token:inv.token });
+}
+
+async function buyStarColor(kind){
+  const inv = await createInvoice({ item_type:'star_color', kind:String(kind) });
+  return openInvoice(inv.invoice_link,{ item_type:'star_color', kind:String(kind), amount:inv.amount, token:inv.token });
+}
+
 async function getDonorIds(){
   if(!sb || !currentUserId) return [];
   const ids = new Set();
@@ -622,7 +632,7 @@ window.ElkaBackend = {
   init, load:SupabaseAdapter.load, save:SupabaseAdapter.save,
   queueSave, flushSave,
   water, visit,
-  buyGift, buyStarLevel, buyStarGift, buyLiveWater,
+  buyGift, buyStarLevel, buyStarGift, buyLiveWater, buyPalette, buyStarColor,
   createInvoice, openInvoice,
   getDonorIds, getTreesPreview, getFriendsCarousel, getPublicTree,
   resolveStartParam: parseOwnerIdFromStartParam,
