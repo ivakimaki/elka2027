@@ -1283,6 +1283,21 @@ if(bioEl) bioEl.textContent=`🎄 Зажги тёплый огонёк на мо
 }
 document.getElementById("btnOpenShare").addEventListener("click",()=>{ updateShareLinkUI(); toggleSheet("sheetShare"); });
 document.getElementById("btnOpenGiftShop").addEventListener("click",()=>toggleSheet("sheetGifts"));
+const btnShareTg=document.getElementById("btnShareTg");
+if(btnShareTg){
+btnShareTg.addEventListener("click",()=>{
+updateShareLinkUI();
+const rawUrl="https://"+getShareUrl();
+const shareText="🎄 Зажги тёплый огонёк на моей ёлке 2027!";
+const shareLink="https://t.me/share/url?url="+encodeURIComponent(rawUrl)+"&text="+encodeURIComponent(shareText);
+if(isBackendReady() && window.ElkaBackend.trackEvent){
+window.ElkaBackend.trackEvent("share_copied",{code:window.ElkaBackend.getMyShareLink(),method:"tg_share"});
+}
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg && typeof tg.openTelegramLink==="function") tg.openTelegramLink(shareLink);
+else window.open(shareLink,"_blank");
+});
+}
 document.getElementById("btnCopyBio").addEventListener("click",async()=>{
 updateShareLinkUI();
 const txt=document.getElementById("bioText").textContent.trim();
