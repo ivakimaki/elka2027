@@ -1323,7 +1323,7 @@ state.groundGifts=[
 ];
 }
 state.warmth=0;
-btn.classList.add("active"); btn.textContent="🏠 К себе";
+if(btn){ btn.classList.add("active"); btn.textContent="🏠 К себе"; }
 document.getElementById("ownerHud").style.display="none";
 document.getElementById("guestHud").style.display="flex";
 } else {
@@ -1339,14 +1339,14 @@ state.groundGifts=state.ownerBackup.gifts;
 }
 currentFriend=null;
 banner.textContent="✨ Вы зашли на ёлку друга — ваш тёплый огонёк уже зажёгся на ветке!";
-btn.classList.remove("active"); btn.textContent="👁 Вид гостя";
+if(btn){ btn.classList.remove("active"); btn.textContent="👁 Вид гостя"; }
 document.getElementById("ownerHud").style.display="flex";
 document.getElementById("guestHud").style.display="none";
 showToast("🌲 Добро пожаловать к вашей ёлке 2027!");
 }
 syncUI();
 }
-document.getElementById("btnToggleGuest").addEventListener("click",()=>setGuestMode(!state.isGuest));
+if(document.getElementById("btnToggleGuest")) document.getElementById("btnToggleGuest").addEventListener("click",()=>setGuestMode(!state.isGuest));
 document.getElementById("btnMyTree").addEventListener("click",()=>setGuestMode(false));
 
 setInterval(()=>{
