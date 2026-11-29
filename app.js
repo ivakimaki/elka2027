@@ -1311,7 +1311,7 @@ window.ElkaBackend.trackEvent("share_copied",{code:window.ElkaBackend.getMyShare
 }
 showToast("📋 Скопировано! Вставьте в Bio.",true);
 });
-document.getElementById("btnSimVisit").addEventListener("click",()=>{
+if(document.getElementById("btnSimVisit")) document.getElementById("btnSimVisit").addEventListener("click",()=>{
 if(state.visitDay!==todayStr()){ state.visitDay=todayStr(); state.visitCount=0; }
 state.visitCount++;
 state.totalVisits++;
