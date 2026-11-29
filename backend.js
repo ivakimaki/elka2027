@@ -335,7 +335,6 @@ async function init(){
       tg.ready();
       tg.expand();
       if(typeof tg.disableVerticalSwipes==='function') tg.disableVerticalSwipes();
-      if(typeof tg.enableClosingConfirmation==='function') tg.enableClosingConfirmation();
       if(typeof tg.setHeaderColor==='function') tg.setHeaderColor('#050914');
       if(typeof tg.setBackgroundColor==='function') tg.setBackgroundColor('#050914');
     }catch(_){}
