@@ -403,7 +403,20 @@ function getStartParam(){
   const tg=getTg();
   const fromTg = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param ? tg.initDataUnsafe.start_param : null;
   if(fromTg) return fromTg;
-  try{ const u=new URL(window.location.href); return u.searchParams.get('startapp')||null; }catch(_){ return null; }
+  try{
+    if(tg && tg.initData){
+      const sp = new URLSearchParams(tg.initData).get('start_param');
+      if(sp) return sp;
+    }
+  }catch(_){}
+  try{
+    const u = new URL(window.location.href);
+    const p1 = u.searchParams.get('tgWebAppStartParam');
+    if(p1) return p1;
+    const p2 = u.searchParams.get('startapp');
+    if(p2) return p2;
+  }catch(_){}
+  return null;
 }
 
 async function parseOwnerIdFromStartParam(sp){
@@ -422,7 +435,9 @@ async function parseOwnerIdFromStartParam(sp){
 
 async function autoVisitFromStartParam(){
   const sp = getStartParam();
+  log('start_param detected:', sp);
   const ownerId = await parseOwnerIdFromStartParam(sp);
+  log('resolved ownerId from start_param:', ownerId);
   if(!ownerId) return null;
   if(!currentUserId) return null;
   if(String(ownerId)===String(currentUserId)) return null;
