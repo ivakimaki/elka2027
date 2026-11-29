@@ -137,14 +137,20 @@ return {kind:g.kind,icon:g.icon||(def?def.icon:"🎁"),label:g.label||(def?def.l
 function snapshot(){
 const own=(state.isGuest && state.ownerBackup)?state.ownerBackup:null;
 const giftsSrc=own?own.gifts:state.groundGifts;
+let dLast = state.dailyLastDate;
+if (!dLast || dLast === "") dLast = null;
+let wDay = state.waterDay;
+if (!wDay || wDay === "") wDay = null;
+let lwDay = state.liveWaterDay;
+if (!lwDay || lwDay === "") lwDay = null;
 return {
 sparks:state.sparks, starLevel:own?own.star:state.starLevel, starColor:own?own.starColor:state.starColor,
 unlockedPalettes:{...state.unlockedPalettes}, unlockedStarColors:{...state.unlockedStarColors},
 palette:own?own.palette:LIGHT_CONFIG.palette, treeLevel:own?own.treeLevel:state.treeLevel, warmth:own?own.warmth:state.warmth, lightsCount:own?own.lights:LIGHT_CONFIG.count,
-waterDay:state.waterDay, waterCount:state.waterCount,
-liveWaterDay:state.liveWaterDay, liveWaterCount:state.liveWaterCount,
+waterDay:wDay, waterCount:state.waterCount,
+liveWaterDay:lwDay, liveWaterCount:state.liveWaterCount,
 visitDay:state.visitDay, visitCount:state.visitCount, totalVisits:state.totalVisits,
-dailyLastDate:state.dailyLastDate, streakCount:state.streakCount,
+dailyLastDate:dLast, streakCount:state.streakCount,
 maxGrowthToast:state.maxGrowthToast, maxLightsToast:state.maxLightsToast,
 discountEnd:state.discountEnd,
 groundGifts:(giftsSrc||[]).map(g=>({kind:g.kind,icon:g.icon,label:g.label,from:g.from,scale:g.scale,message:g.message||""}))
