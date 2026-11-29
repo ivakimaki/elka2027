@@ -227,16 +227,16 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
   function buildDiag(){
     if(document.getElementById('__diagBtn')) return;
     var wrap=document.createElement('div');
-    wrap.style.cssText='position:fixed;bottom:14px;right:14px;z-index:99998;display:flex;flex-direction:column;gap:8px;align-items:flex-end;';
-    var mk=function(txt,bg){var b=document.createElement('button');b.textContent=txt;b.style.cssText='width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:'+bg+';color:#fff;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);';return b;};
+    wrap.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99998;display:flex;flex-direction:row;gap:10px;align-items:center;';
+    var mk=function(txt,bg){var b=document.createElement('button');b.textContent=txt;b.style.cssText='width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:'+bg+';color:#fff;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);';return b;};
     var bMain=mk('🔍','rgba(10,16,28,.92)');
     var bCopy=mk('📋','rgba(30,60,120,.92)');
     var bTest=mk('🧪','rgba(90,40,140,.92)');
-    wrap.appendChild(bTest);wrap.appendChild(bCopy);wrap.appendChild(bMain);
+    wrap.appendChild(bMain);wrap.appendChild(bCopy);wrap.appendChild(bTest);
     document.body.appendChild(wrap);
     var panel=document.createElement('div');
     panel.id='__diagPanel';
-    panel.style.cssText='position:fixed;bottom:170px;right:14px;z-index:99998;max-width:320px;min-width:240px;background:rgba(10,16,28,.98);border:1px solid rgba(250,204,21,.5);border-radius:12px;padding:10px;font-size:11px;line-height:1.4;color:#e2e8f0;display:none;font-family:monospace;max-height:62vh;overflow-y:auto;margin:0;user-select:text;-webkit-user-select:text;';
+    panel.style.cssText='position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:99998;width:90vw;max-width:340px;background:rgba(10,16,28,.98);border:1px solid rgba(250,204,21,.5);border-radius:12px;padding:10px;font-size:11px;line-height:1.4;color:#e2e8f0;display:none;font-family:monospace;max-height:60vh;overflow-y:auto;margin:0;user-select:text;-webkit-user-select:text;';
     panel.innerHTML='<span style="position:sticky;top:0;float:right;font-size:10px;color:#94a3b8;background:rgba(10,16,28,.92);padding:0 4px;border-radius:4px;margin-left:6px;">'+APP_VERSION+'</span><pre id="__diagPre" style="margin:0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:inherit;line-height:inherit;"></pre>';
     document.body.appendChild(panel);
     bMain.onclick=function(){ renderDiagPanelText(panel); panel.style.display=panel.style.display==='none'?'block':'none'; };
