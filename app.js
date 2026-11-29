@@ -1402,7 +1402,7 @@ if(state.streakCount===3){ bonus+=100; msg="🔥 Стрик 3 дня подря�
 if(state.streakCount===7){ bonus+=250; msg="🔥 Стрик 7 дней подряд! +50 🔥 и бонус +250 🔥!"; }
 state.sparks+=bonus;
 state.dailyLastDate=today;
-markDirty(); syncUI();
+markDirty(); flushSave(true); syncUI();
 showToast(msg,true);
 });
 document.getElementById("btnTabStar").addEventListener("click",()=>toggleSheet("sheetStar"));
