@@ -1300,11 +1300,11 @@ document.getElementById("btnTabGarland").addEventListener("click",()=>toggleShee
 document.getElementById("btnTabFriends").addEventListener("click",()=>{ renderFriendsCarousel(); toggleSheet("sheetFriends"); });
 function getShareUrl(){
 const code=(window.ElkaBackend && typeof window.ElkaBackend.getMyShareLink==="function")?window.ElkaBackend.getMyShareLink():null;
-return `t.me/Elka2027Bot/app?startapp=${code||"u777"}`;
+return `t.me/elka_2027_bot/app?startapp=${code||"u777"}`;
 }
 function updateShareLinkUI(){
 const bioEl=document.getElementById("bioText");
-if(bioEl) bioEl.textContent=`🎄 Зажги тёплый огонёк на моей ёлке 2027 → ${getShareUrl()}`;
+if(bioEl) bioEl.textContent=`🎄 Дарю тебе личную Ёлку 2027! Зайди по ссылке — у тебя появится своя красавица, а мой огонёк уже зажёгся на твоей ветке ✨ → ${getShareUrl()}`;
 }
 document.getElementById("btnOpenShare").addEventListener("click",()=>{ updateShareLinkUI(); toggleSheet("sheetShare"); });
 document.getElementById("btnOpenGiftShop").addEventListener("click",()=>toggleSheet("sheetGifts"));
@@ -1313,7 +1313,7 @@ if(btnShareTg){
 btnShareTg.addEventListener("click",()=>{
 updateShareLinkUI();
 const rawUrl="https://"+getShareUrl();
-const shareText="🎄 Зажги тёплый огонёк на моей ёлке 2027!";
+const shareText="🎄 Дарю тебе личную Ёлку 2027! Зайди по ссылке — у тебя появится своя красавица, а мой огонёк уже зажёгся на твоей ветке ✨";
 const shareLink="https://t.me/share/url?url="+encodeURIComponent(rawUrl)+"&text="+encodeURIComponent(shareText);
 if(isBackendReady() && window.ElkaBackend.trackEvent){
 window.ElkaBackend.trackEvent("share_copied",{code:window.ElkaBackend.getMyShareLink(),method:"tg_share"});
