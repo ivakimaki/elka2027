@@ -53,7 +53,7 @@ function decodeJwtPayload(token){
 }
 
 function createSupabaseClient(token){
-  const options = { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false }, global:{ headers:{ apikey: CONFIG.SUPABASE_ANON_KEY } } };
+  const options = { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false, storageKey: token ? 'elka-sb-auth' : 'elka-sb-anon' }, global:{ headers:{ apikey: CONFIG.SUPABASE_ANON_KEY } } };
   if(token){
     options.global.headers.Authorization = 'Bearer '+token;
   }
