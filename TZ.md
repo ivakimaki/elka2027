@@ -244,12 +244,13 @@ create table star_gifts (
 create table payments (
   token      text primary key,   -- payment token из Telegram
   tg_id      text not null,
-  item_type  text not null,      -- gift|star_level|star_gift|live_water
+  item_type  text not null,      -- gift|star_level|star_gift|live_water|palette|star_color
   item_ref   jsonb,              -- {kind, owner_id, level, message...}
   amount     int not null,
   status     text not null default 'pending',  -- pending|paid|failed
   created_at timestamptz default now(),
-  paid_at    timestamptz
+  paid_at    timestamptz,
+  telegram_charge_id text
 );
 
 -- EVENTS (аналитика, чистится после 10 января)
@@ -286,7 +287,7 @@ create policy visits_sel on visits for select using (auth.uid()::text = owner_id
 | Валюта | Заработок | Траты |
 |---|---|---|
 | 🔥 Искры (софт) | Полив +10, ежедневный бонус +50 (стрик 3/7: +100/+250), Дед Мороз +10, визит к другу +10 | Палитры 60–200, цвета звезды 250–400, уровни звезды 1–2 (100/250) |
-| ⭐ Telegram Stars | Покупка через `openInvoice` | Подарки 10–100, уровни звезды 3–5 (50/100/150), живая вода 20, звезда другу 50/100/150 |
+| ⭐ Telegram Stars | Покупка через `openInvoice` | Подарки 10–100, уровни звезды 1–5 (альтернатива за ⭐ при нехватке Искр для 1–2 уровней, палитр и цветов), живая вода 20, звезда другу 50/100/150 |
 
 **Правило авторитетности:**
 - Искры и прогрессия — клиент-авторитетны (синк через RLS в свою строку).
@@ -354,7 +355,7 @@ create policy visits_sel on visits for select using (auth.uid()::text = owner_id
 ### 5.8 Визиты
 - Нет дневного потолка у хозяина (искусственный лимит убран — он резал виральность).
 - Защита от накрутки: `UNIQUE (owner_id, visitor_id, visit_date)`. Повторный заход к тому
-  же другу в тот же день — огонёк не зажигается, гостю +2 🔥 «за тёплый визит».
+  же другу в тот же день не даёт наград, а новый огонёк можно зажечь на следующие сутки (00:00 UTC).
 - Визиты анонимны (хозяин видит только счётчик огоньков за день).
 
 ---
