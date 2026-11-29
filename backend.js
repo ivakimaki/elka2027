@@ -472,7 +472,7 @@ async function visit(ownerId, meta){
   if(typeof hooks.onVisitResult==='function') hooks.onVisitResult(data, visitMeta);
   dispatch('elka:visit-result',{ result:data, publicTree, meta:visitMeta });
   if(publicTree) dispatch('elka:guest-tree', { publicTree, source:visitMeta.source||'visit' });
-  if(data.lit) toast('Огонёк зажжён ✨'); else toast('Тёплый визит +2 🔥');
+  if(data.lit) toast('Огонёк зажжён ✨'); else toast('Вы уже зажгли огонёк сегодня — новый можно зажечь завтра ✨');
   return data;
 }
 
