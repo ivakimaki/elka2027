@@ -1116,6 +1116,13 @@ if(dEl) dEl.style.display=(g.kind===dailyKind)?"inline-block":"none";
 });
 }
 
+function getSelfUserId(){
+if(window.ElkaBackend && typeof window.ElkaBackend.getState==="function"){
+const s = window.ElkaBackend.getState();
+if(s && s.currentUserId) return String(s.currentUserId);
+}
+return null;
+}
 const DEMO_FRIENDS=[
 {owner:"u101",name:"Аня",emoji:"🌲",heightCm:215,lights:68,starLevel:5,newGift:true},
 {owner:"u202",name:"Макс",emoji:"🎄",heightCm:150,lights:41,starLevel:3,newGift:false},
@@ -1125,6 +1132,7 @@ function loadVisitedTrees(){ try{ const r=localStorage.getItem("visited_trees");
 function saveVisitedTrees(trees){ try{ localStorage.setItem("visited_trees",JSON.stringify(trees.slice(0,12))); }catch(e){} }
 let backendFriendsCache=[], friendsLoadedOnce=false, friendsFetching=false;
 function getFriendsTrees(){
+const selfId=getSelfUserId();
 const visited=loadVisitedTrees()||[];
 const byOwner=new Map();
 if(typeof USE_BACKEND!=="undefined" && USE_BACKEND){
@@ -1139,7 +1147,10 @@ byOwner.set(String(v.owner),{...v,...base,lastVisit:v.lastVisit||0});
 DEMO_FRIENDS.forEach(t=>byOwner.set(t.owner,{...t}));
 visited.forEach(v=>{ const base=byOwner.get(v.owner)||{}; byOwner.set(v.owner,{...base,...v}); });
 }
-const arr=Array.from(byOwner.values());
+let arr=Array.from(byOwner.values());
+if(selfId){
+arr=arr.filter(item=>String(item.owner)!==selfId);
+}
 arr.sort((a,b)=>(b.lastVisit||0)-(a.lastVisit||0));
 return arr;
 }
@@ -1158,6 +1169,8 @@ if(document.getElementById("sheetFriends").classList.contains("open")) renderFri
 }catch(e){}finally{ friendsFetching=false; }
 }
 function recordVisit(t){
+const selfId=getSelfUserId();
+if(selfId && String(t.owner)===selfId) return;
 let trees=loadVisitedTrees()||[];
 const entry={owner:String(t.owner),name:t.name,emoji:t.emoji||"🎄",treeLevel:t.treeLevel,heightCm:t.heightCm,lights:t.lights,starLevel:t.starLevel,palette:t.palette||"champagne",newGift:false,lastVisit:Date.now()};
 const idx=trees.findIndex(x=>String(x.owner)===entry.owner);
