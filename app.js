@@ -176,7 +176,7 @@ lastSaved=cur; dirty=false;
 if(immediate && saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
 try{ localStorage.setItem(SAVE_KEY, JSON.stringify(cur)); }catch(e){}
 }
-function applyServerState(data, isPatch){
+function applyServerState(data, isPatch, meta){
 if(!data || typeof data!=="object") return;
 if(data.sparks!==undefined && data.sparks!==null) state.sparks=Math.max(0,Number(data.sparks)||0);
 if(data.unlockedPalettes && typeof data.unlockedPalettes==="object"){
@@ -191,7 +191,7 @@ if(data.waterDay!==undefined) state.waterDay=data.waterDay||"";
 if(data.waterCount!==undefined) state.waterCount=Number(data.waterCount)||0;
 if(data.waterCdEnd!==undefined){
   const srvCd=parseTs(data.waterCdEnd);
-  state.waterCdEnd=isPatch?Math.max(srvCd,Date.now()+WATER_CONFIG.cooldownMs):srvCd;
+  state.waterCdEnd=(isPatch && meta && meta.source==="do-water")?Math.max(srvCd,Date.now()+WATER_CONFIG.cooldownMs):srvCd;
 }
 if(data.liveWaterDay!==undefined) state.liveWaterDay=data.liveWaterDay||"";
 if(data.liveWaterCount!==undefined) state.liveWaterCount=Number(data.liveWaterCount)||0;
