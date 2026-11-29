@@ -1457,6 +1457,7 @@ markDirty(); syncUI();
 spawnBurst(lastApexScreen.x,lastApexScreen.y+26,48);
 showToast(`✨ Друг зажёг огонёк: +${VISIT_CONFIG.lights} огня, прогресс +${VISIT_CONFIG.warmth} · визитов сегодня: ${state.visitCount}`,true);
 });
+let telegramBackHandler = null;
 function setGuestMode(enable, opts){
 const preserveSheets=!!(opts && opts.preserveSheets);
 if(!preserveSheets) closeAllSheets();
@@ -1465,7 +1466,13 @@ const wasGuest=state.isGuest;
 state.isGuest=enable;
 const btn=document.getElementById("btnToggleGuest");
 const banner=document.getElementById("guestBanner");
+const tg = window.Telegram && window.Telegram.WebApp;
 if(enable){
+if(tg && tg.BackButton && typeof tg.BackButton.show === 'function') tg.BackButton.show();
+if(tg && tg.BackButton && !telegramBackHandler && typeof tg.BackButton.onClick === 'function'){
+telegramBackHandler = () => setGuestMode(false);
+tg.BackButton.onClick(telegramBackHandler);
+}
 if(!wasGuest){
 state.ownerBackup={
 treeLevel:state.treeLevel, warmth:state.warmth,
@@ -1505,6 +1512,7 @@ if(btn){ btn.classList.add("active"); btn.textContent="🏠 К себе"; }
 document.getElementById("ownerHud").style.display="none";
 document.getElementById("guestHud").style.display="flex";
 } else {
+if(tg && tg.BackButton && typeof tg.BackButton.hide === 'function') tg.BackButton.hide();
 if(state.ownerBackup){
 state.treeLevel=state.ownerBackup.treeLevel;
 state.warmth=state.ownerBackup.warmth;
