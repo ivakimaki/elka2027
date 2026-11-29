@@ -946,7 +946,29 @@ btn.innerHTML=`<span class="color-dot" style="background:${c.mid}; color:${c.mid
 btn.addEventListener("click",()=>{
 if(!unlocked){
 if(c.exclusive){ const left=Math.max(0,5-santaTotal); showToast(`🎅 Цвет «${c.name}» откроется за 5 Дедов Морозов. Поймайте ещё ${left}!`,true); return; }
-if(state.sparks<c.cost){ showToast(`Не хватает Искр: нужно ${c.cost} 🔥`,true); return; }
+if(state.sparks<c.cost){
+const altStars=c.altStars||25;
+const dc=discountedStars(altStars);
+const dNow=getDiscount();
+const confPrice=dNow<1?`${dc} ⭐ <s style="opacity:0.55">${altStars}</s>`:`${dc} ⭐`;
+showConfirm({
+title:`⭐ Цвет: ${c.name}`,
+desc:`Не хватает Искр. Купите цвет звезды за Telegram Stars!`, 
+price:confPrice, okText:"Купить",
+onOk:async()=>{
+if(isBackendReady()){
+try{
+const status=await window.ElkaBackend.buyStarColor(key);
+if(status==="paid") revealStar(null,key);
+}catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
+return;
+}
+state.unlockedStarColors[key]=true; revealStar(null,key);
+},
+onCancel:()=>{ showToast(`Не хватает Искр: нужно ${c.cost} 🔥`,true); }
+});
+return;
+}
 state.sparks-=c.cost; state.unlockedStarColors[key]=true;
 }
 const changed=state.starColor!==key;
@@ -966,7 +988,29 @@ btn.className="pal-btn"+(LIGHT_CONFIG.palette===key?" active":"");
 btn.innerHTML=`<span>${p.name}</span><span>${unlocked?"✓":p.cost+" 🔥"}</span>`;
 btn.addEventListener("click",()=>{
 if(!unlocked){
-if(state.sparks<p.cost){ showToast(`Не хватает Искр: нужно ${p.cost} 🔥`,true); return; }
+if(state.sparks<p.cost){
+const altStars=p.altStars||15;
+const dc=discountedStars(altStars);
+const dNow=getDiscount();
+const confPrice=dNow<1?`${dc} ⭐ <s style="opacity:0.55">${altStars}</s>`:`${dc} ⭐`;
+showConfirm({
+title:`💡 Палитра: ${p.name}`,
+desc:`Не хватает Искр. Купите палитру за Telegram Stars!`, 
+price:confPrice, okText:"Купить",
+onOk:async()=>{
+if(isBackendReady()){
+try{
+const status=await window.ElkaBackend.buyPalette(key);
+if(status==="paid"){ LIGHT_CONFIG.palette=key; syncUI(); }
+}catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
+return;
+}
+state.unlockedPalettes[key]=true; LIGHT_CONFIG.palette=key; syncUI();
+},
+onCancel:()=>{ showToast(`Не хватает Искр: нужно ${p.cost} 🔥`,true); }
+});
+return;
+}
 state.sparks-=p.cost; state.unlockedPalettes[key]=true; markDirty();
 }
 LIGHT_CONFIG.palette=key; markDirty(); syncUI();
