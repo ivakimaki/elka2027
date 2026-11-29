@@ -19,19 +19,19 @@ const MILESTONE_LEVELS=[4,7,9,11];
 const TREE_CONFIG={model:"skirt_pyramid",growthCm:45,tiersSmall:2,tiersLarge:11,gapSmall:10,gapLarge:35,sides:6,widthSmall:19,widthLarge:41,trunkHSmall:24,trunkHLarge:16,trunkRadius:30,droopSmall:-25,droopLarge:35,hue:135,lightness:12,contrast:28,frost:45};
 const LIGHT_CONFIG={shape:"icicle",palette:"champagne",layout:"spiral",count:4,turns:9,bottomStart:-0.06,size:0.5,glowR:21,glowA:0.3,offset:1.03,twinkle:1.3,treeLit:0.3};
 const PALETTES={
-champagne:{name:"Шампань",cost:0,colors:[{core:"#fffdf8",mid:"#f9e3b4",glow:"247, 217, 156"},{core:"#fffaf0",mid:"#f2d08f",glow:"242, 208, 143"}]},
-warm_gold:{name:"Золото",cost:60,colors:[{core:"#fff9e6",mid:"#ffd166",glow:"255, 200, 80"},{core:"#fff5d6",mid:"#f4b942",glow:"244, 185, 66"}]},
-ice_white:{name:"Холодный лёд",cost:120,colors:[{core:"#ffffff",mid:"#d8eeff",glow:"190, 228, 255"},{core:"#f4faff",mid:"#b9e0ff",glow:"165, 215, 255"}]},
-multi:{name:"Мульти",cost:200,colors:[{core:"#fff8f8",mid:"#ff5c6c",glow:"255, 80, 96"},{core:"#fffdf2",mid:"#ffd166",glow:"255, 205, 85"},{core:"#f2fff8",mid:"#4cd98b",glow:"68, 217, 134"},{core:"#f2f9ff",mid:"#5cb8ff",glow:"82, 178, 255"}]}
+champagne:{name:"Шампань",cost:0,altStars:0,colors:[{core:"#fffdf8",mid:"#f9e3b4",glow:"247, 217, 156"},{core:"#fffaf0",mid:"#f2d08f",glow:"242, 208, 143"}]},
+warm_gold:{name:"Золото",cost:60,altStars:10,colors:[{core:"#fff9e6",mid:"#ffd166",glow:"255, 200, 80"},{core:"#fff5d6",mid:"#f4b942",glow:"244, 185, 66"}]},
+ice_white:{name:"Холодный лёд",cost:120,altStars:15,colors:[{core:"#ffffff",mid:"#d8eeff",glow:"190, 228, 255"},{core:"#f4faff",mid:"#b9e0ff",glow:"165, 215, 255"}]},
+multi:{name:"Мульти",cost:200,altStars:25,colors:[{core:"#fff8f8",mid:"#ff5c6c",glow:"255, 80, 96"},{core:"#fffdf2",mid:"#ffd166",glow:"255, 205, 85"},{core:"#f2fff8",mid:"#4cd98b",glow:"68, 217, 134"},{core:"#f2f9ff",mid:"#5cb8ff",glow:"82, 178, 255"}]}
 };
 const STAR_COLORS={
-ruby:{name:"Рубин",cost:0,light:"#ff9aa8",mid:"#e6243c",dark:"#7a0918",core:"#fff2f4",glow:"255, 68, 92"},
-gold:{name:"Золото",cost:250,light:"#fff1a8",mid:"#f5b82e",dark:"#8c5808",core:"#fffff2",glow:"255, 205, 78"},
-champagne:{name:"Шампань",cost:250,light:"#fff9eb",mid:"#f2d399",dark:"#8f713d",core:"#ffffff",glow:"249, 224, 170"},
-ice:{name:"Лёд",cost:350,light:"#e8f7ff",mid:"#7cc8ff",dark:"#1d5b8c",core:"#ffffff",glow:"155, 218, 255"},
-emerald:{name:"Изумруд",cost:350,light:"#a8ffd0",mid:"#22c56e",dark:"#0a5c30",core:"#f2fff8",glow:"58, 222, 132"},
-amethyst:{name:"Аметист",cost:400,light:"#ecc7ff",mid:"#a84ef5",dark:"#4b1482",core:"#fcf5ff",glow:"190, 112, 255"},
-frost:{name:"Морозный иней",cost:-1,exclusive:true,light:"#f0fbff",mid:"#a5e4ff",dark:"#2c6f9e",core:"#ffffff",glow:"180, 235, 255"}
+ruby:{name:"Рубин",cost:0,altStars:0,light:"#ff9aa8",mid:"#e6243c",dark:"#7a0918",core:"#fff2f4",glow:"255, 68, 92"},
+gold:{name:"Золото",cost:250,altStars:25,light:"#fff1a8",mid:"#f5b82e",dark:"#8c5808",core:"#fffff2",glow:"255, 205, 78"},
+champagne:{name:"Шампань",cost:250,altStars:25,light:"#fff9eb",mid:"#f2d399",dark:"#8f713d",core:"#ffffff",glow:"249, 224, 170"},
+ice:{name:"Лёд",cost:350,altStars:35,light:"#e8f7ff",mid:"#7cc8ff",dark:"#1d5b8c",core:"#ffffff",glow:"155, 218, 255"},
+emerald:{name:"Изумруд",cost:350,altStars:35,light:"#a8ffd0",mid:"#22c56e",dark:"#0a5c30",core:"#f2fff8",glow:"58, 222, 132"},
+amethyst:{name:"Аметист",cost:400,altStars:40,light:"#ecc7ff",mid:"#a84ef5",dark:"#4b1482",core:"#fcf5ff",glow:"190, 112, 255"},
+frost:{name:"Морозный иней",cost:-1,altStars:0,exclusive:true,light:"#f0fbff",mid:"#a5e4ff",dark:"#2c6f9e",core:"#ffffff",glow:"180, 235, 255"}
 };
 const STAR_STAGES=[
 {level:1,points:5,shadeMode:"facet",waveSpeed:0.5,size:15,innerRatio:0.44,facetDepth:0.45,liftY:11,glowR:30,glowA:0.35,ray0Len:18,ray45Len:0,twinkleSpeed:1.0,swayAngle:12,swaySpeed:1.0,floatAmp:1.5,floatSpeed:1.2},
