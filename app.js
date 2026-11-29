@@ -98,10 +98,11 @@ dailyLastDate:"", streakCount:0,
 maxGrowthToast:false, maxLightsToast:false,
 discountEnd:0,
 isGuest:false, ownerBackup:null,
-groundGifts:[
+sceneReady:(typeof USE_BACKEND==="undefined" || !USE_BACKEND),
+groundGifts:(typeof USE_BACKEND==="undefined" || !USE_BACKEND)?[
 {kind:"bear",icon:"🧸",label:"Мишка",from:"Аня",scale:3.0,message:""},
 {kind:"orange",icon:"🍊",label:"Мандарин",from:"Макс",scale:1.2,message:"С Новым годом!"}
-]
+]:[]
 };
 let currentFriend=null;
 function getDiscount(){ return Date.now()<state.discountEnd ? (1-SANTA_CONFIG.discountPercent/100) : 1; }
@@ -278,7 +279,11 @@ const d=e.detail||{};
 if(d.publicTree && d.source==="start_param" && !state.isGuest) openFriendTree(d.publicTree);
 });
 window.addEventListener("elka:backend-ready",()=>{
+state.sceneReady=true;
 if(typeof updateShareLinkUI==="function") updateShareLinkUI();
+});
+window.addEventListener("elka:backend-offline",()=>{
+state.sceneReady=true;
 });
 function loadSave(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 (function(){
@@ -678,6 +683,24 @@ const sides=TREE_CONFIG.sides;
 const cosA=Math.cos(rotY), sinA=Math.sin(rotY);
 ctx.fillStyle="#0e1a2e";
 ctx.beginPath(); ctx.ellipse(cx,groundY+34*camZoom,W*0.9*camZoom,52*camZoom,0,0,Math.PI*2); ctx.fill();
+if(!state.sceneReady){
+const pulse=0.65+0.35*Math.sin(timeSec*3.2);
+const orbY=groundY-26*camZoom+Math.sin(timeSec*2.0)*4*camZoom;
+const glowR=58*camZoom*pulse;
+const sprite=getGlowSprite("255, 224, 145");
+ctx.save(); ctx.globalAlpha=0.85*pulse; ctx.globalCompositeOperation="lighter";
+ctx.drawImage(sprite,cx-glowR,orbY-glowR,glowR*2,glowR*2);
+ctx.fillStyle="#fffdf5"; ctx.beginPath(); ctx.arc(cx,orbY,4.5*camZoom,0,Math.PI*2); ctx.fill();
+ctx.restore();
+ctx.fillStyle="rgba(235,245,255,0.72)";
+for(let i=0;i<snow.length;i++){
+const fl=snow[i]; fl.y+=fl.vy*dt; fl.x+=(fl.vx+Math.sin(timeSec+fl.phase)*8)*dt;
+if(fl.y>H){ fl.y=-6; fl.x=Math.random()*W; }
+if(fl.x>W) fl.x=0; if(fl.x<0) fl.x=W;
+ctx.beginPath(); ctx.arc(fl.x,fl.y,fl.r,0,Math.PI*2); ctx.fill();
+}
+return;
+}
 const palObj=PALETTES[LIGHT_CONFIG.palette]||PALETTES.champagne;
 const pal=palObj.colors;
 const groundGlowR=Math.max(65,baseRadius*1.95*scale);
