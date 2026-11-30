@@ -29,9 +29,9 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 .tab-row { display:flex; gap:6px; pointer-events:auto; }
 .tab-btn { flex:1; min-width:0; background:rgba(15,27,50,.85); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.12); color:#dbeafe; border-radius:13px; padding:9px 4px; font-size:11px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tab-btn.active { background:rgba(37,63,112,.95); border-color:rgba(250,204,21,.5); color:#fef08a; }
-.sheet { position:absolute; left:10px; right:10px; bottom:14px; background:rgba(11,20,38,.82); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:14px; z-index:40; display:none; flex-direction:column; gap:10px; box-shadow:0 -10px 35px rgba(0,0,0,.7); max-height:70vh; overflow-y:auto; overscroll-behavior:contain; }
+.sheet { position:absolute; left:10px; right:10px; bottom:14px; background:rgba(11,20,38,.62); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:14px; z-index:40; display:none; flex-direction:column; gap:10px; box-shadow:0 -10px 35px rgba(0,0,0,.7); max-height:70vh; overflow-y:auto; overscroll-behavior:contain; }
 .sheet.open { display:flex; }
-.sheet-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:#f8fafc; position:sticky; top:-14px; background:rgba(11,20,38,.82); padding:14px 0 10px; margin:-14px 0 0; }
+.sheet-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:#f8fafc; position:sticky; top:-14px; background:rgba(11,20,38,.45); padding:14px 0 10px; margin:-14px 0 0; }
 .close-btn { background:rgba(255,255,255,.1); border:none; color:#cbd5e1; width:28px; height:28px; border-radius:50%; font-size:15px; cursor:pointer; }
 .daily-info { font-size:11px; color:#fde047; text-align:center; font-variant-numeric:tabular-nums; }
 .share-value { font-size:12px; color:#e2e8f0; line-height:1.5; background:rgba(20,35,64,.6); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px; }
@@ -39,7 +39,7 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 .share-perk-row { color:#fde047; font-weight:600; }
 .share-motivate { font-size:12px; color:#86efac; text-align:center; font-weight:600; min-height:16px; }
 .star-list { display:flex; flex-direction:column; gap:7px; }
-.star-item { width:100%; background:rgba(23,38,68,.85); border:1px solid rgba(255,255,255,.1); border-radius:13px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; color:#f1f5f9; cursor:pointer; text-align:left; }
+.star-item { width:100%; background:rgba(23,38,68,.62); border:1px solid rgba(255,255,255,.1); border-radius:13px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; color:#f1f5f9; cursor:pointer; text-align:left; }
 .star-item.owned { border-color:rgba(74,222,128,.45); background:rgba(20,52,42,.65); }
 .star-item:active { transform:scale(.99); }
 .star-info { display:flex; flex-direction:column; gap:2px; pointer-events:none; }
@@ -49,17 +49,17 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 .star-item.owned .star-price { background:rgba(74,222,128,.2); color:#86efac; border-color:rgba(74,222,128,.4); }
 .sub-label { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#88a2cc; margin:4px 0 -2px; }
 .color-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.color-btn { background:rgba(23,38,68,.85); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:#e2e8f0; font-size:11px; font-weight:600; }
+.color-btn { background:rgba(23,38,68,.62); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:#e2e8f0; font-size:11px; font-weight:600; }
 .color-btn.active { border-color:#fde047; background:rgba(45,68,112,.9); }
 .color-btn.frost-special { border-color:rgba(165,228,255,.5); }
 .color-dot { width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,255,255,.35); box-shadow:0 0 10px currentColor; }
 .color-btn.locked { opacity:.55; }
 .color-price { font-size:10px; color:#fde047; }
 .pal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.pal-btn { background:rgba(23,38,68,.85); border:1px solid rgba(255,255,255,.12); border-radius:13px; padding:10px; color:#f1f5f9; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
+.pal-btn { background:rgba(23,38,68,.62); border:1px solid rgba(255,255,255,.12); border-radius:13px; padding:10px; color:#f1f5f9; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:space-between; cursor:pointer; }
 .pal-btn.active { border-color:#fde047; background:rgba(45,68,112,.9); }
 .gift-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-.gift-card { position:relative; background:rgba(23,38,68,.9); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; min-width:0; }
+.gift-card { position:relative; background:rgba(23,38,68,.62); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:8px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; min-width:0; }
 .gift-card:active { transform:scale(.96); }
 .gift-ico { display:flex; align-items:center; justify-content:center; height:34px; }
 .gift-ico svg { width:34px; height:34px; display:block; }
@@ -68,7 +68,7 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 .gift-hit-badge { position:absolute; top:3px; right:3px; font-size:8px; background:rgba(74,222,128,.25); color:#86efac; border:1px solid rgba(74,222,128,.4); border-radius:5px; padding:1px 3px; font-weight:700; }
 .gift-daily-badge { font-size:8px; color:#0b1220; background:linear-gradient(135deg,#fde047,#f59e0b); border-radius:5px; padding:1px 4px; font-weight:700; }
 .friends-carousel { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
-.friend-card { min-width:138px; min-height:150px; background:rgba(23,38,68,.9); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:5px; }
+.friend-card { min-width:138px; min-height:150px; background:rgba(23,38,68,.62); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:5px; }
 .friend-name { font-size:12px; font-weight:700; color:#f1f5f9; white-space:nowrap; }
 .friend-stats { font-size:10px; color:#94a3b8; line-height:1.4; }
 .friend-badge { font-size:9px; color:#fde047; font-weight:600; min-height:14px; }
