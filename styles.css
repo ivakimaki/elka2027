@@ -29,9 +29,9 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 .tab-row { display:flex; gap:6px; pointer-events:auto; }
 .tab-btn { flex:1; min-width:0; background:rgba(15,27,50,.85); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.12); color:#dbeafe; border-radius:13px; padding:9px 4px; font-size:11px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tab-btn.active { background:rgba(37,63,112,.95); border-color:rgba(250,204,21,.5); color:#fef08a; }
-.sheet { position:absolute; left:10px; right:10px; bottom:14px; background:rgba(11,20,38,.96); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:14px; z-index:40; display:none; flex-direction:column; gap:10px; box-shadow:0 -10px 35px rgba(0,0,0,.7); max-height:70vh; overflow-y:auto; overscroll-behavior:contain; }
+.sheet { position:absolute; left:10px; right:10px; bottom:14px; background:rgba(11,20,38,.82); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:14px; z-index:40; display:none; flex-direction:column; gap:10px; box-shadow:0 -10px 35px rgba(0,0,0,.7); max-height:70vh; overflow-y:auto; overscroll-behavior:contain; }
 .sheet.open { display:flex; }
-.sheet-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:#f8fafc; position:sticky; top:-14px; background:rgba(11,20,38,.96); padding:14px 0 10px; margin:-14px 0 0; }
+.sheet-head { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:#f8fafc; position:sticky; top:-14px; background:rgba(11,20,38,.82); padding:14px 0 10px; margin:-14px 0 0; }
 .close-btn { background:rgba(255,255,255,.1); border:none; color:#cbd5e1; width:28px; height:28px; border-radius:50%; font-size:15px; cursor:pointer; }
 .daily-info { font-size:11px; color:#fde047; text-align:center; font-variant-numeric:tabular-nums; }
 .share-value { font-size:12px; color:#e2e8f0; line-height:1.5; background:rgba(20,35,64,.6); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px; }
