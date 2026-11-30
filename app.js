@@ -77,6 +77,9 @@ if(!img||!img.complete||img.naturalWidth===0) return;
 const s=size/20;
 g.drawImage(img,-10*s,-10*s,20*s,20*s);
 }
+const SANTA_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640"><path d="M152 612L478 566Q532 556 542 514Q546 484 520 480Q502 480 506 500M152 612Q128 616 124 596Q126 580 146 590M202 506L196 600M398 492L410 578M212 560Q262 590 318 566Q336 542 312 522Q292 520 296 542" fill="none" stroke="#ffc247" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path fill="#f0455a" d="M232 240Q204 262 202 318L206 380Q262 394 316 378L318 300Q316 262 296 240Q264 260 232 240ZM288 236Q316 210 332 118L356 124Q344 200 306 250ZM236 252Q290 288 346 342L332 358Q270 314 232 278ZM236 138Q252 104 296 116Q304 96 288 90Q244 76 204 108Q176 130 150 146Q146 156 156 156Q196 150 236 138Z"/><path fill="#ffffff" d="M234 150Q212 200 230 246Q262 276 304 252Q324 224 312 174Q284 200 262 192Q244 180 234 150ZM232 146Q244 126 304 142Q306 154 292 154Q262 146 240 156Q230 156 232 146ZM134 151a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM322 128 C320 118 326 110 336 108 L352 106 C362 106 368 112 368 122 C368 130 362 136 352 138 L338 140 C330 140 324 136 322 128 ZM326 336 C332 330 342 330 348 336 L356 344 C360 350 358 358 352 362 C346 366 338 364 334 358 L326 348 C323 344 323 340 326 336 Z"/><circle cx="268" cy="160" r="28" fill="#ffd9c0"/><ellipse cx="268" cy="176" rx="10" ry="8" fill="#ffb59a"/><path fill="#d21f3c" d="M110 318Q88 326 90 356L98 452Q102 508 160 506L382 492Q446 486 456 426Q464 366 486 332Q498 300 474 286Q446 280 440 306Q436 328 456 336Q438 372 400 384Q352 396 300 374Q240 346 190 330Q142 316 110 318ZM335 102a17 17 0 1 0 34 0a17 17 0 1 0 -34 0ZM341 350a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/><path d="M356 352Q560 384 800 268" fill="none" stroke="#d21f3c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path fill="#c08a52" d="M690 302Q716 278 770 278Q806 282 818 300L838 222Q848 168 878 166Q902 172 902 194Q900 214 872 216L852 232Q842 288 834 314Q842 344 828 364Q806 392 740 390Q694 380 680 344Q674 320 690 302Z"/><path d="M796 344Q828 378 818 416M776 356Q800 396 788 430M700 356Q668 390 644 400M714 370Q690 408 664 422" fill="none" stroke="#b0713a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M826 398 L816 416M797 414 L788 430M656 394 L642 402M676 414 L662 424" fill="none" stroke="#4c2e14" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M842 168Q830 138 836 92M831 134Q816 126 804 124M858 164Q860 130 878 96M861 128Q876 120 890 118" fill="none" stroke="#f2d8b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="856" cy="190" rx="8" ry="9" fill="#ffffff"/><ellipse cx="903" cy="190" rx="11" ry="9" fill="#ff2d55"/><path fill="#d21f3c" d="M766 290L788 284Q806 330 804 368L782 372Q782 330 766 290ZM806 252Q828 240 848 236L852 252Q830 256 812 268Z"/><path d="M255 152h2M281 150h2M857 191h2" fill="none" stroke="#1d1d2c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const santaImg = new Image();
+santaImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SANTA_SVG);
 const SANTA_CONFIG={delayMinSec:5,delayMaxSec:10,flightDurationMs:13000,flyAboveApexCm:50,rewardSparks:10,rewardLights:3,discountPercent:30,discountDurationMs:60*60*1000};
 const WATER_CONFIG={sparks:10,warmth:1,lights:1,cooldownMs:60000,dailyLimit:12,liveWaterCost:20,liveWarmth:4,liveLights:2,liveSparks:20,liveDailyLimit:5};
 const VISIT_CONFIG={warmth:3,lights:3,sparks:10};
@@ -616,24 +619,18 @@ if(santaX>W+130) santaActive=false;
 }
 function drawSanta(x,y,timeSec){
 ctx.save(); ctx.translate(x,y);
-const zs=clamp(camZoom,0.65,3.4); ctx.scale(zs,zs);
-ctx.fillStyle="#7c2d12"; ctx.strokeStyle="#451a03"; ctx.lineWidth=1.4;
-ctx.beginPath(); ctx.moveTo(-28,8); ctx.lineTo(28,8); ctx.quadraticCurveTo(34,8,34,2); ctx.quadraticCurveTo(30,-4,22,-4); ctx.lineTo(-22,-4); ctx.quadraticCurveTo(-32,-4,-28,8); ctx.closePath(); ctx.fill(); ctx.stroke();
-ctx.strokeStyle="#fbbf24"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-32,10); ctx.lineTo(34,10); ctx.stroke();
-ctx.fillStyle="#92400e"; ctx.beginPath(); ctx.ellipse(38,-2,7,4,0,0,6.3); ctx.fill();
-ctx.strokeStyle="#451a03"; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(44,-6,3,0,6.3); ctx.fill();
-ctx.fillStyle="#a16207"; ctx.beginPath(); ctx.ellipse(-10,-8,9,7,0,0,6.3); ctx.fill(); ctx.stroke();
-ctx.fillStyle="#dc2626"; ctx.beginPath(); ctx.ellipse(0,-14,8,10,0,0,6.3); ctx.fill(); ctx.stroke();
-ctx.fillStyle="#fecaca"; ctx.beginPath(); ctx.arc(0,-24,5,0,6.3); ctx.fill();
-ctx.fillStyle="#f8fafc"; ctx.beginPath(); ctx.moveTo(-5,-20); ctx.quadraticCurveTo(0,-12,5,-20); ctx.quadraticCurveTo(0,-16,-5,-20); ctx.closePath(); ctx.fill();
-ctx.fillStyle="#dc2626"; ctx.beginPath(); ctx.moveTo(-5,-26); ctx.lineTo(5,-26); ctx.lineTo(3,-31); ctx.lineTo(-3,-31); ctx.closePath(); ctx.fill();
-const shine=0.4+0.3*Math.sin(timeSec*5);
-ctx.fillStyle=`rgba(255,215,130,${shine.toFixed(2)})`;
-ctx.beginPath(); ctx.ellipse(0,2,20,3,0,0,6.3); ctx.fill();
-ctx.globalAlpha=0.75+0.25*Math.sin(timeSec*4);
-ctx.fillStyle="#fde68a"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center";
-ctx.fillText("👆",0,-42);
-ctx.globalAlpha=1;
+const zs = clamp(camZoom, 0.65, 3.4);
+ctx.scale(zs, zs);
+if (santaImg.complete && santaImg.naturalWidth > 0) {
+const shine = 0.4 + 0.3 * Math.sin(timeSec * 5);
+ctx.fillStyle = `rgba(255,215,130,${shine.toFixed(2)})`;
+ctx.beginPath(); ctx.ellipse(0, 32, 45, 8, 0, 0, 6.3); ctx.fill();
+ctx.drawImage(santaImg, -68, -56, 136, 90);
+}
+ctx.globalAlpha = 0.75 + 0.25 * Math.sin(timeSec * 4);
+ctx.fillStyle = "#fde68a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+ctx.fillText("👆", 0, -58);
+ctx.globalAlpha = 1;
 ctx.restore();
 }
 function catchSanta(){
