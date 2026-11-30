@@ -256,6 +256,7 @@ state.sceneReady=true;
 setGuestMode(true, opts||{});
 LIGHT_CONFIG.count=currentFriend.lights;
 syncUI();
+if(opts && opts.preserveSheets && !document.getElementById("sheetGifts").classList.contains("open")) toggleSheet("sheetGifts");
 }
 window.ElkaClientHooks=window.ElkaClientHooks||{};
 Object.assign(window.ElkaClientHooks,{
