@@ -622,14 +622,11 @@ ctx.save(); ctx.translate(x,y);
 const zs = clamp(camZoom, 0.65, 3.4);
 ctx.scale(zs, zs);
 if (santaImg.complete && santaImg.naturalWidth > 0) {
-const shine = 0.4 + 0.3 * Math.sin(timeSec * 5);
-ctx.fillStyle = `rgba(255,215,130,${shine.toFixed(2)})`;
-ctx.beginPath(); ctx.ellipse(0, 32, 45, 8, 0, 0, 6.3); ctx.fill();
-ctx.drawImage(santaImg, -68, -56, 136, 90);
+ctx.drawImage(santaImg, -34, -28, 68, 45);
 }
-ctx.globalAlpha = 0.75 + 0.25 * Math.sin(timeSec * 4);
+ctx.globalAlpha = 0.12 + 0.88 * (0.5 + 0.5 * Math.sin(timeSec * 6));
 ctx.fillStyle = "#fde68a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
-ctx.fillText("👆", 0, -58);
+ctx.fillText("👆", 0, 32);
 ctx.globalAlpha = 1;
 ctx.restore();
 }
