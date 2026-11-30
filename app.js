@@ -874,72 +874,70 @@ document.getElementById("progLabel").textContent=`${state.warmth}/${need} до �
 const discount=getDiscount();
 const starList=document.getElementById("starList");
 starList.innerHTML="";
-let toShow;
-if(state.starLevel>=5) toShow={...STAR_LEVELS[4],isMax:true};
-else toShow=STAR_LEVELS[state.starLevel];
-{
+STAR_LEVELS.forEach(item => {
+const isOwned = state.starLevel >= item.lvl;
 const row=document.createElement("button");
-row.className="star-item"+(toShow.isMax?" owned":"");
+row.className="star-item"+(isOwned?" owned":"");
 let priceHTML;
-if(toShow.isMax) priceHTML=`<div class="star-price">МАКСИМУМ ✓</div>`;
-else if(toShow.type==="stars"){ const dc=discountedStars(toShow.cost); priceHTML=discount<1?`<div class="star-price">${dc} ⭐ <s style="opacity:0.55">${toShow.cost}</s></div>`:`<div class="star-price">${toShow.cost} ⭐</div>`; }
-else priceHTML=`<div class="star-price">${toShow.costText}</div>`;
-row.innerHTML=`<div class="star-info"><div class="star-title">Ур. ${toShow.lvl}: ${toShow.title}</div><div class="star-desc">${toShow.desc}</div></div>${priceHTML}`;
+if(isOwned) priceHTML=`<div class="star-price">Есть ✓</div>`;
+else if(item.type==="stars"){ const dc=discountedStars(item.cost); priceHTML=discount<1?`<div class="star-price">${dc} ⭐ <s style="opacity:0.55">${item.cost}</s></div>`:`<div class="star-price">${item.cost} ⭐</div>`; }
+else priceHTML=`<div class="star-price">${item.costText}</div>`;
+row.innerHTML=`<div class="star-info"><div class="star-title">Ур. ${item.lvl}: ${item.title}</div><div class="star-desc">${item.desc}</div></div>${priceHTML}`;
 row.addEventListener("click",()=>{
-if(toShow.isMax){ showToast(`⭐ Максимальный уровень уже установлен!`,true); return; }
-if(toShow.type==="sparks"){
-if(state.sparks<toShow.cost){
-const altStarsCost = toShow.lvl === 1 ? 10 : 25;
+if(isOwned){ showToast(`⭐ Уровень ${item.lvl} уже открыт!`,true); return; }
+if(item.type==="sparks"){
+if(state.sparks<item.cost){
+const altStarsCost = item.lvl === 1 ? 10 : 25;
 const dc = discountedStars(altStarsCost);
 const dNow = getDiscount();
 const confPrice = dNow < 1 ? `${dc} ⭐ <s style="opacity:0.55">${altStarsCost}</s>` : `${dc} ⭐`;
 showConfirm({
-title:`${topStarSvg(18,"#f5b82e")} ${toShow.title}`,
+title:`${topStarSvg(18,"#f5b82e")} ${item.title}`,
 desc:`Не хватает Искр. Откройте сразу за ⭐ или накопите Искры бесплатно!\nУровень звезды останется навсегда.`,
 price:confPrice, okText:"Купить",
 onOk:async()=>{
 if(isBackendReady()){
 try{
-const status = await window.ElkaBackend.buyStarLevel(toShow.lvl);
-if(status === "paid") revealStar(toShow.lvl, null);
+const status = await window.ElkaBackend.buyStarLevel(item.lvl);
+if(status === "paid") revealStar(item.lvl, null);
 }catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
 return;
 }
-showToast(`⭐ Установлена звезда: «${toShow.title}» (демо, ${dc} ⭐)!`,true); revealStar(toShow.lvl,null);
+showToast(`⭐ Установлена звезда: «${item.title}» (демо, ${dc} ⭐)!`,true); revealStar(item.lvl,null);
 },
 onCancel:()=>{
-showToast(`Не хватает Искр: нужно ${toShow.cost} 🔥`,true);
+showToast(`Не хватает Искр: нужно ${item.cost} 🔥`,true);
 }
 });
 return;
 }
-state.sparks-=toShow.cost; markDirty();
-showToast(`⭐ Установлена звезда: «${toShow.title}»!`,true);
-revealStar(toShow.lvl,null);
+state.sparks-=item.cost; markDirty();
+showToast(`⭐ Установлена звезда: «${item.title}»!`,true);
+revealStar(item.lvl,null);
 } else {
-const cost=discountedStars(toShow.cost);
+const cost=discountedStars(item.cost);
 const dNow=getDiscount();
-const confPrice=dNow<1?`${cost} ⭐ <s style="opacity:0.55">${toShow.cost}</s>`:`${cost} ⭐`;
+const confPrice=dNow<1?`${cost} ⭐ <s style="opacity:0.55">${item.cost}</s>`:`${cost} ⭐`;
 showConfirm({
-title:`${topStarSvg(18,"#f5b82e")} ${toShow.title}`,
-desc:`${toShow.desc}\nУровень звезды останется навсегда.`,
+title:`${topStarSvg(18,"#f5b82e")} ${item.title}`,
+desc:`${item.desc}\nУровень звезды останется навсегда.`,
 price:confPrice, okText:"Купить",
 onOk:async()=>{
 if(isBackendReady()){
 try{
-const status=await window.ElkaBackend.buyStarLevel(toShow.lvl);
-if(status==="paid") revealStar(toShow.lvl,null);
+const status=await window.ElkaBackend.buyStarLevel(item.lvl);
+if(status==="paid") revealStar(item.lvl,null);
 }catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
 return;
 }
-showToast(`⭐ Установлена звезда: «${toShow.title}» (демо, ${cost} ⭐)!`,true); revealStar(toShow.lvl,null);
+showToast(`⭐ Установлена звезда: «${item.title}» (демо, ${cost} ⭐)!`,true); revealStar(item.lvl,null);
 },
 onCancel:()=>{}
 });
 }
 });
 starList.appendChild(row);
-}
+});
 const colorGrid=document.getElementById("colorGrid");
 colorGrid.innerHTML="";
 const santaTotal=parseInt(localStorage.getItem("santa_total")||"0",10);
