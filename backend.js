@@ -151,6 +151,7 @@ function snapshotDiffToDbUpdate(diff){
   if(diff.starLevel!==undefined && Number(diff.starLevel)<=2) u.star_level=diff.starLevel;
   if(diff.dailyLastDate!==undefined) u.daily_last_date=diff.dailyLastDate;
   if(diff.streakCount!==undefined) u.streak_count=diff.streakCount;
+  if(diff.discountEnd!==undefined) u.discount_end = diff.discountEnd ? new Date(diff.discountEnd).toISOString() : null;
   return u;
 }
 
