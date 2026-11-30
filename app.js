@@ -891,6 +891,7 @@ const altStarsCost = item.lvl === 1 ? 10 : 25;
 const dc = discountedStars(altStarsCost);
 const dNow = getDiscount();
 const confPrice = dNow < 1 ? `${dc} ⭐ <s style="opacity:0.55">${altStarsCost}</s>` : `${dc} ⭐`;
+closeAllSheets();
 showConfirm({
 title:`${topStarSvg(18,"#f5b82e")} ${item.title}`,
 desc:`Не хватает Искр. Откройте сразу за ⭐ или накопите Искры бесплатно!\nУровень звезды останется навсегда.`,
@@ -912,12 +913,14 @@ showToast(`Не хватает Искр: нужно ${item.cost} 🔥`,true);
 return;
 }
 state.sparks-=item.cost; markDirty();
+closeAllSheets();
 showToast(`⭐ Установлена звезда: «${item.title}»!`,true);
 revealStar(item.lvl,null);
 } else {
 const cost=discountedStars(item.cost);
 const dNow=getDiscount();
 const confPrice=dNow<1?`${cost} ⭐ <s style="opacity:0.55">${item.cost}</s>`:`${cost} ⭐`;
+closeAllSheets();
 showConfirm({
 title:`${topStarSvg(18,"#f5b82e")} ${item.title}`,
 desc:`${item.desc}\nУровень звезды останется навсегда.`,
