@@ -641,7 +641,7 @@ const total=parseInt(localStorage.getItem("santa_total")||"0",10)+1;
 localStorage.setItem("santa_total",String(total));
 if(total>=5 && !state.unlockedStarColors.frost){ state.unlockedStarColors.frost=true; showToast(`🎅 Поймано 5 Дедов Морозов! Открыт эксклюзивный цвет звезды «Морозный иней»!`); }
 else showToast(`🎅 Дед Мороз пойман! +${SANTA_CONFIG.rewardSparks} 🔥, +${SANTA_CONFIG.rewardLights} огня и −30% на покупки за ⭐ на час!`);
-markDirty(); refreshGiftPrices(); syncUI();
+markDirty(); flushSave(true); refreshGiftPrices(); syncUI();
 }
 
 let fireworksActive=false, fireworksStartTime=0, fireworksNextBurst=0;
