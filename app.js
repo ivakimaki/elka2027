@@ -1064,7 +1064,7 @@ const giftSize=clamp(Math.round(16*g.scale*sc),20,160);
 const eff0=giftEffectivePrice(g);
 showConfirm({
 title:`🎁 ${g.label}`,
-desc:"Подарок встанет под ёлку друга и простоит весь сезон. Имя дарителя увидит только хозяин.",
+desc:"Подарок встанет под ёлку друга и простоит весь сезон. Имя дарителя увидит только хозяина.",
 price:"", okText:"Подарить",
 gift:{kind:g.kind,size:giftSize}, showInput:true,
 onOk:async()=>{
@@ -1108,8 +1108,64 @@ document.getElementById("confirmPrice").innerHTML = eff0<g.price ? `${eff0} ⭐ 
 });
 giftGrid.appendChild(card);
 });
+const starGiftBtn=document.createElement("button");
+starGiftBtn.className="star-item";
+starGiftBtn.id="btnGiftStarInShop";
+starGiftBtn.style.cssText="margin-bottom:4px;";
+starGiftBtn.addEventListener("click",()=>{
+if(!currentFriend) return;
+const cur=currentFriend.starLevel || 0;
+if(cur>=5){
+showToast(`⭐ У ${currentFriend.name} уже максимальная звезда!`,true);
+return;
+}
+const targetLvl=Math.max(3,cur+1);
+const starDef=STAR_LEVELS[targetLvl-1];
+const cost=discountedStars(starDef.cost);
+showConfirm({
+title:`⭐ Подарить «${starDef.title}»`,
+desc:`Друг ${currentFriend.name} получит уровень ${targetLvl} звезды навсегда.`,
+price:`${cost} ⭐`, okText:"Подарить",
+onOk:async()=>{
+if(isBackendReady() && /^\d+$/.test(String(currentFriend.owner))){
+try{
+const status=await window.ElkaBackend.buyStarGift(String(currentFriend.owner));
+if(status==="paid"){
+currentFriend.starLevel=targetLvl;
+state.starLevel=targetLvl;
+syncUI();
+refreshGiftPrices();
+spawnBurst(lastApexScreen.x,lastApexScreen.y,280);
+showToast(`⭐ Вы подарили «${starDef.title}» — ${currentFriend.name}!`,true);
+}
+}catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
+return;
+}
+currentFriend.starLevel=targetLvl;
+state.starLevel=targetLvl;
+syncUI();
+refreshGiftPrices();
+spawnBurst(lastApexScreen.x,lastApexScreen.y,280);
+showToast(`⭐ Вы подарили «${starDef.title}» — ${currentFriend.name}! (демо)`,true);
+},
+onCancel:()=>{}
+});
+});
+giftGrid.parentNode.insertBefore(starGiftBtn,giftGrid);
 })();
 function refreshGiftPrices(){
+const btn=document.getElementById("btnGiftStarInShop");
+if(btn){
+if(!state.isGuest || !currentFriend || (currentFriend.starLevel || 0)>=5){
+btn.style.display="none";
+} else {
+btn.style.display="flex";
+const targetLvl=Math.max(3,(currentFriend.starLevel || 0)+1);
+const starDef=STAR_LEVELS[targetLvl-1];
+const cost=discountedStars(starDef.cost);
+btn.innerHTML=`<div class="star-info"><div class="star-title">${topStarSvg(14,"#f5b82e")} Звезда ур.${targetLvl}: ${starDef.title}</div><div class="star-desc">На макушку ёлки друга навсегда</div></div><div class="star-price">${cost} ⭐</div>`;
+}
+}
 const dailyKind=getDailyGiftKind();
 GIFT_ITEMS.forEach(g=>{
 const el=document.getElementById("giftPrice_"+g.kind);
