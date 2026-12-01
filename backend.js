@@ -354,16 +354,14 @@ async function init(){
       }
       log('tg-auth ok',{ userId:currentUserId, isNew:auth.isNew });
       const snap = await SupabaseAdapter.load();
-      applySnapshot(snap,{ source:'backend:init', isNew:!!auth.isNew });
-      installFlushHooks();
       initialized = true;
-      if(CONFIG.AUTO_VISIT_FROM_START_PARAM){
-        const sp = getStartParam();
-        const serviceParams = ['debug', 'support', 'dbg_94x'];
-        if(sp && !serviceParams.includes(sp)){
-          await autoVisitFromStartParam().catch(e=>warn('auto visit failed', e));
-        }
+      installFlushHooks();
+      const sp = CONFIG.AUTO_VISIT_FROM_START_PARAM ? getStartParam() : null;
+      const serviceParams = ['debug', 'support', 'dbg_94x'];
+      if(sp && !serviceParams.includes(sp)){
+        await autoVisitFromStartParam().catch(e=>warn('auto visit failed', e));
       }
+      applySnapshot(snap,{ source:'backend:init', isNew:!!auth.isNew });
       dispatch('elka:backend-ready',{ userId:currentUserId, user:currentUserRow, isNew:!!auth.isNew });
       return { ok:true, userId:currentUserId, user:currentUserRow, isNew:!!auth.isNew };
     }catch(err){
