@@ -181,6 +181,12 @@ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(cur)); }catch(e){}
 }
 function applyServerState(data, isPatch, meta){
 if(!data || typeof data!=="object") return;
+const spVal=(typeof getStartParam==="function")?getStartParam():null;
+const isServiceParam=spVal==='debug'||spVal==='support'||spVal==='dbg_94x';
+if(!isPatch && spVal && !isServiceParam && !state.isGuest && !window.__elkaInitializedFromStartParam){
+window.__elkaInitializedFromStartParam=true;
+return;
+}
 if(data.sparks!==undefined && data.sparks!==null) state.sparks=Math.max(0,Number(data.sparks)||0);
 if(data.unlockedPalettes && typeof data.unlockedPalettes==="object"){
 if(!isPatch) state.unlockedPalettes={champagne:true};
@@ -286,7 +292,7 @@ const d=e.detail||{};
 if(d.publicTree && d.source==="start_param" && !state.isGuest) openFriendTree(d.publicTree);
 });
 window.addEventListener("elka:backend-ready",()=>{
-state.sceneReady=true;
+if(!state.isGuest) state.sceneReady=true;
 if(typeof updateShareLinkUI==="function") updateShareLinkUI();
 });
 window.addEventListener("elka:backend-offline",()=>{
