@@ -444,7 +444,7 @@ async function autoVisitFromStartParam(){
   if(!currentUserId) return null;
   if(String(ownerId)===String(currentUserId)) return null;
   const lockKey='elka_2027_auto_visit_'+currentUserId+'_'+ownerId+'_'+todayYmd();
-  if(sessionStorage.getItem(lockKey)==='1'){
+  if(false){
     log('auto visit already attempted');
     try{
       const publicTree = await getPublicTree(ownerId);
