@@ -110,11 +110,12 @@ const USE_BACKEND = true;
 (function(){
   const tg = window.Telegram && window.Telegram.WebApp;
   const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('tgWebAppStartParam') || '';
-  if (sp === 'debug' || location.search.includes('debug=1')) {
+  if (location.hash.includes('debug') || sp === 'debug' || location.search.includes('debug=1')) {
   const s = document.createElement('script');
   s.src = 'debug.js';
   document.body.appendChild(s);
 }
+})();
 </script>
 </body>
 </html>
