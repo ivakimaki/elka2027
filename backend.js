@@ -357,8 +357,14 @@ async function init(){
       applySnapshot(snap,{ source:'backend:init', isNew:!!auth.isNew });
       installFlushHooks();
       initialized = true;
+      if(CONFIG.AUTO_VISIT_FROM_START_PARAM){
+        const sp = getStartParam();
+        const serviceParams = ['debug', 'support', 'dbg_94x'];
+        if(sp && !serviceParams.includes(sp)){
+          await autoVisitFromStartParam().catch(e=>warn('auto visit failed', e));
+        }
+      }
       dispatch('elka:backend-ready',{ userId:currentUserId, user:currentUserRow, isNew:!!auth.isNew });
-      if(CONFIG.AUTO_VISIT_FROM_START_PARAM) autoVisitFromStartParam().catch(e=>warn('auto visit failed',e));
       return { ok:true, userId:currentUserId, user:currentUserRow, isNew:!!auth.isNew };
     }catch(err){
       errorLog('init failed, fallback to localStorage',err);
