@@ -423,6 +423,7 @@ function getStartParam(){
 async function parseOwnerIdFromStartParam(sp){
   if(!sp) return null;
   sp = String(sp).trim();
+  if(sp === 'debug') return null;
   if(/^\d+$/.test(sp)) return sp;
   if(/^[a-zA-Z0-9]{4,10}$/.test(sp)){
     const { data, error } = await sb.rpc('resolve_invite_code', { code: sp });
