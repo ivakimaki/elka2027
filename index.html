@@ -105,17 +105,6 @@ const USE_BACKEND = true;
 
 <script src="backend.js"></script>
 <script src="app.js"></script>
-<!-- Опционально: раскомментируй строку ниже, чтобы включить debug-панель -->
-<script>
-(function(){
-  const tg = window.Telegram && window.Telegram.WebApp;
-  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('tgWebAppStartParam') || '';
-  if (location.hash.includes('debug') || sp === 'debug' || location.search.includes('debug=1')) {
-  const s = document.createElement('script');
-  s.src = 'debug.js';
-  document.body.appendChild(s);
-}
-})();
-</script>
+<script src="debug.js"></script>
 </body>
 </html>
