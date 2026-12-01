@@ -293,10 +293,23 @@ if(d.publicTree && d.source==="start_param" && !state.isGuest) openFriendTree(d.
 });
 window.addEventListener("elka:backend-ready",()=>{
 if(!state.isGuest) state.sceneReady=true;
+else state.sceneReady=true;
+const topBar = document.querySelector(".top-bar");
+const ownerHud = document.getElementById("ownerHud");
+if(topBar) topBar.style.display = "flex";
+if(ownerHud && !state.isGuest) ownerHud.style.display = "flex";
+syncUI();
 if(typeof updateShareLinkUI==="function") updateShareLinkUI();
+const sheetFriends = document.getElementById("sheetFriends");
+if(sheetFriends && sheetFriends.classList.contains("open")) renderFriendsCarousel();
 });
 window.addEventListener("elka:backend-offline",()=>{
 state.sceneReady=true;
+const topBar = document.querySelector(".top-bar");
+const ownerHud = document.getElementById("ownerHud");
+if(topBar) topBar.style.display = "flex";
+if(ownerHud && !state.isGuest) ownerHud.style.display = "flex";
+syncUI();
 });
 function loadSave(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 (function(){
@@ -850,6 +863,12 @@ updateFx(dt);
 }
 
 function syncUI(){
+const topBar = document.querySelector(".top-bar");
+const ownerHud = document.getElementById("ownerHud");
+if(!state.sceneReady){
+  if(topBar) topBar.style.display = "none";
+  if(ownerHud) ownerHud.style.display = "none";
+}
 const isMaxTree=state.treeLevel>=TREE_LEVELS.length;
 document.getElementById("lblHeight").textContent=isMaxTree?`🌲 ${TREE_CONFIG.growthCm} см · МАКС ✓`:`🌲 Ур.${state.treeLevel} · ${TREE_CONFIG.growthCm} см`;
 const displayLights=(state.isGuest && currentFriend)?(Number(currentFriend.lights)||0):LIGHT_CONFIG.count;
