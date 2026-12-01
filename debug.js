@@ -70,6 +70,7 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
   function buildPanel(){
     if(document.getElementById("__debugPanel")) return;
     var p=document.createElement("div");
+    p.innerHTML = '';
     p.id="__debugPanel";
     p.style.cssText='position:fixed;top:12px;right:12px;background:rgba(10,16,28,0.97);border:1px solid rgba(250,204,21,0.5);border-radius:14px;padding:10px;z-index:99999;display:none;flex-direction:column;gap:6px;max-width:220px;font-family:-apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,0.7);';
     var isFull = window.__ELKA_DEBUG_MODE === 'full';
