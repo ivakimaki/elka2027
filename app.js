@@ -865,9 +865,14 @@ updateFx(dt);
 function syncUI(){
 const topBar = document.querySelector(".top-bar");
 const ownerHud = document.getElementById("ownerHud");
+const discountBadge = document.getElementById("discountBadge");
 if(!state.sceneReady){
   if(topBar) topBar.style.display = "none";
   if(ownerHud) ownerHud.style.display = "none";
+  if(discountBadge) discountBadge.style.display = "none";
+} else {
+  if(topBar) topBar.style.display = "flex";
+  if(discountBadge) discountBadge.style.display = "";
 }
 const isMaxTree=state.treeLevel>=TREE_LEVELS.length;
 document.getElementById("lblHeight").textContent=isMaxTree?`🌲 ${TREE_CONFIG.growthCm} см · МАКС ✓`:`🌲 Ур.${state.treeLevel} · ${TREE_CONFIG.growthCm} см`;
@@ -1349,6 +1354,8 @@ return `<svg width="44" height="54" viewBox="0 0 44 54" style="flex-shrink:0;bac
 trees.forEach(t=>{
 const card=document.createElement("div");
 card.className="friend-card";
+card.style.cursor="pointer";
+card.addEventListener("click", (e) => { if (!e.target.closest(".friend-actions")) openFriendFromCarousel(t, false); });
 const badgeTxt=t.giftCount>0?`🎁 подарков: ${t.giftCount}`:(t.newGift?'🎁 новый подарок!':'');
 card.innerHTML=`<div style="display:flex;align-items:center;gap:8px;">${miniTreeSvg(t)}<div style="min-width:0;"><div class="friend-name" style="overflow:hidden;text-overflow:ellipsis;">${t.name}</div><div class="friend-stats">${t.heightCm} см · ${t.lights} огн.<br>${topStarSvg(11,"#f5b82e")} ур.${t.starLevel}</div></div></div><div class="friend-badge">${badgeTxt}</div><div class="friend-actions"><button class="friend-btn visit">Зайти</button><button class="friend-btn gift">🎁</button><button class="friend-btn stargift">${topStarSvg(12,"#e9d5ff")}</button></div>`;
 card.querySelector(".visit").addEventListener("click",()=>openFriendFromCarousel(t,false));
