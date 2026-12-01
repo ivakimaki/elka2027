@@ -553,7 +553,7 @@ function revealStar(newLvl,newColor){
 setTimeout(()=>{
 if(newLvl!=null) state.starLevel=newLvl;
 if(newColor!=null) state.starColor=newColor;
-markDirty(); syncUI();
+markDirty(); flushSave(true); syncUI();
 spawnBurst(lastApexScreen.x,lastApexScreen.y,280);
 spawnBurst(lastApexScreen.x,lastApexScreen.y+12,48);
 },400);
@@ -1047,9 +1047,9 @@ onCancel:()=>{ showToast(`Не хватает Искр: нужно ${p.cost} �
 });
 return;
 }
-state.sparks-=p.cost; state.unlockedPalettes[key]=true; markDirty();
+state.sparks-=p.cost; state.unlockedPalettes[key]=true; markDirty(); flushSave(true);
 }
-LIGHT_CONFIG.palette=key; markDirty(); syncUI();
+LIGHT_CONFIG.palette=key; markDirty(); flushSave(true); syncUI();
 showToast(`💡 Включена гирлянда «${p.name}»`,true);
 });
 palGrid.appendChild(btn);
