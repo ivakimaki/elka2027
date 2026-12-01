@@ -54,7 +54,7 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
   var DEBUG_ENABLED=new URLSearchParams(location.search).has("debug");
   var panelOpen=false, tapCount=0, tapTimer=null;
   var trigger=document.getElementById("lblLights");
-  if(trigger){
+  if(trigger && window.__ELKA_DEBUG_MODE === 'full'){
     trigger.style.cursor="pointer";
     trigger.addEventListener("click",function(){
       tapCount++;
@@ -72,7 +72,17 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     var p=document.createElement("div");
     p.id="__debugPanel";
     p.style.cssText='position:fixed;top:12px;right:12px;background:rgba(10,16,28,0.97);border:1px solid rgba(250,204,21,0.5);border-radius:14px;padding:10px;z-index:99999;display:none;flex-direction:column;gap:6px;max-width:220px;font-family:-apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,0.7);';
+    var isFull = window.__ELKA_DEBUG_MODE === 'full';
     p.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px;"><span style="font-size:12px;font-weight:700;color:#fde68a;">🐞 DEBUG</span><span style="font-size:10px;color:#94a3b8;margin-left:auto;">'+APP_VERSION+'</span><button id="__dbgClose" style="background:rgba(255,255,255,0.1);border:none;color:#cbd5e1;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px;">✕</button></div>'+
+    (isFull ? ('<button data-act="santa" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎅 Запустить Деда Мороза</button>'+
+    '<button data-act="catch" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">✋ Поймать сразу</button>'+
+    '<button data-act="discount" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🏷 Скидка −30% на час</button>'+
+    '<button data-act="sparks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#eab308,#a16207);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🔥 +1000 Искр</button>'+
+    '<button data-act="grow" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#1d6fa5,#144d75);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🌲 +1 уровень и +20 огней</button>'+
+    '<button data-act="star5" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">⭐ Звезда ур. 5</button>'+
+    '<button data-act="fireworks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎆 Салют сейчас</button>'+
+    '<button data-act="demofriends" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">👥 Тестовые друзья</button>'+
+    '<button data-act="reset" style="padding:8px;border-radius:8px;border:none;background:rgba(220,38,38,0.25);color:#fca5a5;font-weight:600;font-size:12px;cursor:pointer;">♻ Полный сброс</button>'):'')+
     '<button data-act="santa" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎅 Запустить Деда Мороза</button>'+
     '<button data-act="catch" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">✋ Поймать сразу</button>'+
     '<button data-act="discount" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🏷 Скидка −30% на час</button>'+
@@ -82,7 +92,8 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     '<button data-act="fireworks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎆 Салют сейчас</button>'+
     '<button data-act="demofriends" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">👥 Тестовые друзья</button>'+
     '<button data-act="reset" style="padding:8px;border-radius:8px;border:none;background:rgba(220,38,38,0.25);color:#fca5a5;font-weight:600;font-size:12px;cursor:pointer;">♻ Полный сброс</button>'+
-    '<button data-act="reload" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.08);color:#cbd5e1;font-weight:600;font-size:12px;cursor:pointer;">🔄 Reload</button>';
+    '<button data-act="reload" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.08);color:#cbd5e1;font-weight:600;font-size:12px;cursor:pointer;">🔄 Reload</button>'+
+    '<button data-act="hidedebug" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.12);color:#fde68a;font-weight:600;font-size:12px;cursor:pointer;">🙈 Выкл. дебаг</button>';
     document.body.appendChild(p);
     p.querySelector("#__dbgClose").onclick=function(){togglePanel(false);};
     p.querySelectorAll("[data-act]").forEach(function(btn){ btn.onclick=function(){runAction(btn.dataset.act);}; });
@@ -112,6 +123,11 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
         try{ localStorage.setItem("visited_trees", JSON.stringify(dummy)); }catch(e){}
         if(typeof renderFriendsCarousel==="function") renderFriendsCarousel();
         log2("Тестовые друзья записаны");
+      }
+      else if(act==="hidedebug"){
+        localStorage.removeItem("elka_dev");
+        log2("Режим дебага отключён");
+        setTimeout(function(){ location.href = location.pathname; }, 500);
       }
       else if(act==="reset"){
         localStorage.removeItem("santa_last_date");
@@ -242,8 +258,12 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     var mk=function(txt,bg){var b=document.createElement('button');b.textContent=txt;b.style.cssText='width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:'+bg+';color:#fff;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);';return b;};
     var bMain=mk('🔍','rgba(10,16,28,.92)');
     var bCopy=mk('📋','rgba(30,60,120,.92)');
-    var bTest=mk('🧪','rgba(90,40,140,.92)');
-    wrap.appendChild(bMain);wrap.appendChild(bCopy);wrap.appendChild(bTest);
+    wrap.appendChild(bMain);wrap.appendChild(bCopy);
+    if(window.__ELKA_DEBUG_MODE === 'full'){
+      var bTest=mk('🧪','rgba(90,40,140,.92)');
+      wrap.appendChild(bTest);
+      bTest.onclick=testTgAuth;
+    }
     document.body.appendChild(wrap);
     var panel=document.createElement('div');
     panel.id='__diagPanel';
