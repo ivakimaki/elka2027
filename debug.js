@@ -84,15 +84,6 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     '<button data-act="fireworks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎆 Салют сейчас</button>'+
     '<button data-act="demofriends" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">👥 Тестовые друзья</button>'+
     '<button data-act="reset" style="padding:8px;border-radius:8px;border:none;background:rgba(220,38,38,0.25);color:#fca5a5;font-weight:600;font-size:12px;cursor:pointer;">♻ Полный сброс</button>'):'')+
-    '<button data-act="santa" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎅 Запустить Деда Мороза</button>'+
-    '<button data-act="catch" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">✋ Поймать сразу</button>'+
-    '<button data-act="discount" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🏷 Скидка −30% на час</button>'+
-    '<button data-act="sparks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#eab308,#a16207);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🔥 +1000 Искр</button>'+
-    '<button data-act="grow" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#1d6fa5,#144d75);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🌲 +1 уровень и +20 огней</button>'+
-    '<button data-act="star5" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#a855f7,#7e22ce);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">⭐ Звезда ур. 5</button>'+
-    '<button data-act="fireworks" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">🎆 Салют сейчас</button>'+
-    '<button data-act="demofriends" style="padding:8px;border-radius:8px;border:none;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-weight:600;font-size:12px;cursor:pointer;">👥 Тестовые друзья</button>'+
-    '<button data-act="reset" style="padding:8px;border-radius:8px;border:none;background:rgba(220,38,38,0.25);color:#fca5a5;font-weight:600;font-size:12px;cursor:pointer;">♻ Полный сброс</button>'+
     '<button data-act="reload" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.08);color:#cbd5e1;font-weight:600;font-size:12px;cursor:pointer;">🔄 Reload</button>'+
     '<button data-act="hidedebug" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.12);color:#fde68a;font-weight:600;font-size:12px;cursor:pointer;">🙈 Выкл. дебаг</button>';
     document.body.appendChild(p);
@@ -273,7 +264,6 @@ DEBUG PANEL + DIAG v4 (с реальным initData + перехватом ло�
     document.body.appendChild(panel);
     bMain.onclick=function(){ renderDiagPanelText(panel); panel.style.display=panel.style.display==='none'?'block':'none'; };
     bCopy.onclick=copyDiag;
-    bTest.onclick=testTgAuth;
     if(window.__elkaOfflineReason) showPanel();
   }
   if(document.body) buildDiag();
