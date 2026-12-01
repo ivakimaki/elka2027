@@ -1418,7 +1418,7 @@ const dNow=getDiscount();
 const lwPrice=dNow<1?`${cost} ⭐ <s style="opacity:0.55">${WATER_CONFIG.liveWaterCost}</s>`:`${cost} ⭐`;
 showConfirm({
 title:"⚡ Живая вода",
-desc:`Мгновенно, без ожидания отката:\n+${WATER_CONFIG.liveWarmth} к прогрессу роста, +${WATER_CONFIG.liveLights} огонька, +${WATER_CONFIG.liveSparks} 🔥.`,
+desc:`Мгновенно, без ожидания отката:\n+${WATER_CONFIG.liveWarmth} 🌲 к прогрессу роста, +${WATER_CONFIG.liveLights} 💡 огонька, +${WATER_CONFIG.liveSparks} 🔥.`,
 price:lwPrice, okText:"Купить",
 onOk:async()=>{
 if(isBackendReady()){
@@ -1435,7 +1435,7 @@ addLights(WATER_CONFIG.liveLights);
 state.sparks+=WATER_CONFIG.liveSparks;
 markDirty(); syncUI();
 spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
-showToast(`⚡ Живая вода (демо): +${WATER_CONFIG.liveWarmth} к прогрессу, +${WATER_CONFIG.liveLights} огонька, +${WATER_CONFIG.liveSparks} 🔥`);
+showToast(`⚡ Живая вода (демо): +${WATER_CONFIG.liveWarmth} 🌲 к прогрессу, +${WATER_CONFIG.liveLights} 💡 огонька, +${WATER_CONFIG.liveSparks} 🔥`);
 },
 onCancel:()=>{}
 });
@@ -1449,7 +1449,7 @@ const data=await window.ElkaBackend.water();
 const cdTs=data && data.user && data.user.water_cd_end ? parseTs(data.user.water_cd_end) : 0;
 state.waterCdEnd=Math.max(cdTs,Date.now()+WATER_CONFIG.cooldownMs);
 syncUI();
-showToast(`💧 +${WATER_CONFIG.lights} огонь, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth}`);
+showToast(`💧 +${WATER_CONFIG.lights} 💡, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth} 🌲`);
 }catch(err){
 if(err && err.details && typeof err.details.secondsLeft==="number"){
 state.waterCdEnd=Date.now()+err.details.secondsLeft*1000;
@@ -1472,7 +1472,7 @@ addLights(WATER_CONFIG.lights);
 state.sparks+=WATER_CONFIG.sparks;
 markDirty(); syncUI();
 spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
-showToast(`💧 +${WATER_CONFIG.lights} огонь, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth}`);
+showToast(`💧 +${WATER_CONFIG.lights} 💡, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth} 🌲`);
 }
 
 document.getElementById("btnWater").addEventListener("click",doWater);
