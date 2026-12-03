@@ -853,7 +853,6 @@ const twist=t*0.35;
 const edgeDrop=rBot*droopVal*(1-frac*0.65);
 tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot,twist});
 for(let s=0;s<sides;s++){
-if((t*7+s*13)%3===0) continue;
 const a1=(s/sides)*Math.PI*2+twist;
 const a2=((s+1)/sides)*Math.PI*2+twist;
 const aMid=(a1+a2)*0.5;
@@ -868,6 +867,7 @@ const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,
 addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
+if((t*7+s*13)%3!==0){
 const snowFrac = 0.10 + ((t + s) % 11) * 0.01;
 const yOuter = yBot - edgeDrop;
 const yInner = Math.min(yTop, yOuter + snowFrac * (yTop - yOuter));
@@ -875,6 +875,7 @@ const rInner = rBot + snowFrac * (rTop - rBot);
 const pMid1 = projectExact(Math.cos(a1) * rInner, yInner, Math.sin(a1) * rInner, cx, groundY, cosA, sinA, scale);
 const pMid2 = projectExact(Math.cos(a2) * rInner, yInner, Math.sin(a2) * rInner, cx, groundY, cosA, sinA, scale);
 drawList.push({type:"snowcap",z:faceZ,pts:[pB1,pB2,pMid2,pMid1]});
+}
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
 }
