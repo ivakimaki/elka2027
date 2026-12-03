@@ -848,7 +848,7 @@ const yBot=trunkH+t*stepH;
 const coneHeight=clamp(stepH*(1.18-gapPct),stepH*0.45,stepH*1.45);
 const yTop=yBot+coneHeight;
 const rBot=baseRadius*(1-frac*0.86);
-const rTop=(t===tiersCount-1)?0:(rBot*0.38);
+const rTop=(t===tiersCount-1)?0:(rBot*0.22);
 const twist=t*0.35;
 const edgeDrop=rBot*droopVal*(1-frac*0.65);
 tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot,twist});
@@ -875,7 +875,7 @@ const yInner = Math.min(yTop, yOuter + snowFrac * (yTop - yOuter));
 const rInner = rBot + snowFrac * (rTop - rBot);
 const pMid1 = projectExact(Math.cos(a1) * rInner, yInner, Math.sin(a1) * rInner, cx, groundY, cosA, sinA, scale);
 const pMid2 = projectExact(Math.cos(a2) * rInner, yInner, Math.sin(a2) * rInner, cx, groundY, cosA, sinA, scale);
-drawList.push({type:"snowcap",z:faceZ,pts:[pB1,pB2,pMid2,pMid1]});
+drawList.push({type:"snowcap",z:faceZ - (rBot * 0.08 + 1.5),pts:[pB1,pB2,pMid2,pMid1]});
 }
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
