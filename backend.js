@@ -626,9 +626,31 @@ async function getPublicTree(ownerId){
 }
 
 async function getFriendsCarousel(localVisitedIds){
-  const donorIds = await getDonorIds();
-  const ids = Array.from(new Set([].concat(localVisitedIds||[]).concat(donorIds||[]).map(String).filter(Boolean).filter(id=>id!==String(currentUserId))));
-  return getTreesPreview(ids);
+  if(!sb) return [];
+  let rpcData = [];
+  try{
+    const { data, error } = await sb.rpc('get_my_friends_carousel');
+    if(!error && data) rpcData = data;
+  }catch(e){
+    warn('get_my_friends_carousel rpc failed:', e);
+  }
+  const rpcMap = new Map();
+  (rpcData || []).forEach(p => {
+    if(p && p.tg_id) rpcMap.set(String(p.tg_id), p);
+  });
+  const localArr = Array.isArray(localVisitedIds) ? localVisitedIds.map(String).filter(Boolean) : [];
+  const missingIds = localArr.filter(id => id !== String(currentUserId) && !rpcMap.has(id));
+  if(missingIds.length > 0){
+    try{
+      const extra = await getTreesPreview(missingIds);
+      (extra || []).forEach(p => {
+        if(p && p.tg_id) rpcMap.set(String(p.tg_id), p);
+      });
+    }catch(e){
+      warn('getTreesPreview for missing local visited ids failed:', e);
+    }
+  }
+  return Array.from(rpcMap.values());
 }
 
 function getMyShareLink(){
