@@ -286,7 +286,11 @@ if(pt && state.isGuest && currentFriend && currentFriend.owner===String(pt.tg_id
 },
 patchSnapshot:(patch,meta)=>applyServerState(patch,true,meta),
 showToast:(text)=>showToast(text),
-playWaterAnimation:()=>spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200),
+playWaterAnimation:()=>{
+  if(!waterAnimState.active) {
+    spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
+  }
+}, 
 onVisitResult:(data,meta)=>{
 const pt=meta && meta.publicTree ? meta.publicTree : null;
 if(pt) openFriendTree(pt,{preserveSheets:!!(meta && meta.openGifts)});
@@ -502,8 +506,12 @@ return { sx:cx+rx*scale*persp, sy:baseY-(y+rz*CAM_TILT)*scale*persp, z:rz, persp
 let fxParticles=[];
 const waterAnimState = { active: false, startTime: 0, duration: 1500, isLive: false };
 function startWaterAnim(isLive) {
+  const now = performance.now();
+  if (waterAnimState.active && (now - waterAnimState.startTime < 500) && (waterAnimState.isLive === !!isLive)) {
+    return;
+  }
   waterAnimState.active = true;
-  waterAnimState.startTime = performance.now();
+  waterAnimState.startTime = now;
   waterAnimState.isLive = !!isLive;
 }
 function spawnBurst(cx,cy,baseHue){
