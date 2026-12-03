@@ -874,6 +874,8 @@ const lowestRimY=tierMeta.length>0?tierMeta[0].yRim:trunkH;
 const apexY=tierMeta.length>0?tierMeta[tierMeta.length-1].yTop:totalH;
 const bottomMargin=crownH*LIGHT_CONFIG.bottomStart;
 const spiralTurns=clamp(count/6,2.5,14);
+let prevLightWorld=null;
+let prevLightProj=null;
 for(let i=0;i<count;i++){
 const u=count===1?0.35:(i/(count-1));
 const startY=lowestRimY+bottomMargin;
@@ -883,9 +885,23 @@ const hNorm=clamp((yPos-lowestRimY)/Math.max(1,apexY-lowestRimY),0,1);
 const coneR=baseRadius*(1-hNorm*0.86);
 const rAtY=Math.max(3,coneR)*LIGHT_CONFIG.offset;
 const angle=u*spiralTurns*Math.PI*2;
-const p=projectExact(Math.cos(angle)*rAtY,yPos,Math.sin(angle)*rAtY,cx,groundY,cosA,sinA,scale);
+const wx=Math.cos(angle)*rAtY;
+const wy=yPos;
+const wz=Math.sin(angle)*rAtY;
+const p=projectExact(wx,wy,wz,cx,groundY,cosA,sinA,scale);
 const col=pal[i%pal.length];
 const twinkleWave=0.72+0.28*Math.sin(timeSec*LIGHT_CONFIG.twinkle*2.4+i*1.9);
+if(prevLightWorld && prevLightProj){
+const dist3d=Math.hypot(wx-prevLightWorld.x, wy-prevLightWorld.y, wz-prevLightWorld.z);
+const midWorldX=(wx+prevLightWorld.x)*0.5;
+const midWorldY=(wy+prevLightWorld.y)*0.5 - Math.min(8, dist3d * 0.2);
+const midWorldZ=(wz+prevLightWorld.z)*0.5;
+const midProj=projectExact(midWorldX, midWorldY, midWorldZ, cx, groundY, cosA, sinA, scale);
+const avgZ=(p.z+prevLightProj.z)*0.5;
+drawList.push({type:"wire",z:avgZ,x1:prevLightProj.sx,y1:prevLightProj.sy,cx:midProj.sx,cy:midProj.sy,x2:p.sx,y2:p.sy,zAvg:avgZ,baseRadius:baseRadius});
+}
+prevLightWorld={x:wx,y:wy,z:wz};
+prevLightProj={sx:p.sx,sy:p.sy,z:p.z};
 drawList.push({type:"light",z:p.z-1.5,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkle:twinkleWave});
 }
 screenGiftHitboxes=[];
@@ -911,6 +927,18 @@ const pts=item.pts;
 ctx.beginPath(); ctx.moveTo(pts[0].sx,pts[0].sy);
 for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k].sx,pts[k].sy);
 ctx.closePath(); ctx.fillStyle="#3b2416"; ctx.fill();
+} else if(item.type==="wire"){
+const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
+const depthFade=depthNorm>0.15?Math.max(0.28,1-(depthNorm-0.15)*0.75):1.0;
+ctx.save();
+ctx.globalAlpha=Math.min(1, depthFade * 0.85);
+ctx.strokeStyle="#2b332b";
+ctx.lineWidth=Math.max(0.8, 1.0 * camZoom);
+ctx.beginPath();
+ctx.moveTo(item.x1, item.y1);
+ctx.quadraticCurveTo(item.cx, item.cy, item.x2, item.y2);
+ctx.stroke();
+ctx.restore();
 } else if(item.type==="light"){
 const depthNorm=item.z/Math.max(20,baseRadius);
 const depthFade=depthNorm>0.15?Math.max(0.28,1-(depthNorm-0.15)*0.75):1.0;
