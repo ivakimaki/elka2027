@@ -273,10 +273,6 @@ getSnapshot:()=>snapshot(),
 applySnapshot:(snap,meta)=>{
 applyServerState(snap,false);
 if(meta && meta.source==="payment:paid"){
-if(meta.payload && meta.payload.item_type==="live_water"){
-startWaterAnim(true);
-spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,275);
-}
 if(state.isGuest && currentFriend && /^\d+$/.test(String(currentFriend.owner)) && window.ElkaBackend && typeof window.ElkaBackend.getPublicTree==="function"){
 window.ElkaBackend.getPublicTree(currentFriend.owner).then(pt=>{
 if(pt && state.isGuest && currentFriend && currentFriend.owner===String(pt.tg_id)) openFriendTree(pt,{preserveSheets:true});
