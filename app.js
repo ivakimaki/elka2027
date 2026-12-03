@@ -272,10 +272,16 @@ Object.assign(window.ElkaClientHooks,{
 getSnapshot:()=>snapshot(),
 applySnapshot:(snap,meta)=>{
 applyServerState(snap,false);
-if(meta && meta.source==="payment:paid" && state.isGuest && currentFriend && /^\d+$/.test(String(currentFriend.owner)) && window.ElkaBackend && typeof window.ElkaBackend.getPublicTree==="function"){
+if(meta && meta.source==="payment:paid"){
+if(meta.payload && meta.payload.item_type==="live_water"){
+startWaterAnim(true);
+spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,275);
+}
+if(state.isGuest && currentFriend && /^\d+$/.test(String(currentFriend.owner)) && window.ElkaBackend && typeof window.ElkaBackend.getPublicTree==="function"){
 window.ElkaBackend.getPublicTree(currentFriend.owner).then(pt=>{
 if(pt && state.isGuest && currentFriend && currentFriend.owner===String(pt.tg_id)) openFriendTree(pt,{preserveSheets:true});
 }).catch(()=>{});
+}
 }
 },
 patchSnapshot:(patch,meta)=>applyServerState(patch,true,meta),
@@ -1508,7 +1514,10 @@ onOk:async()=>{
 if(isBackendReady()){
 try{
 const status=await window.ElkaBackend.buyLiveWater();
-if(status==="paid") spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
+if(status==="paid"){
+startWaterAnim(true);
+spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,275);
+}
 }catch(err){ showToast("Не удалось создать платёж: "+(err&&err.message?err.message:err),true); }
 return;
 }
@@ -1519,36 +1528,52 @@ gainWarmth(WATER_CONFIG.liveWarmth);
 addLights(WATER_CONFIG.liveLights);
 state.sparks+=WATER_CONFIG.liveSparks;
 markDirty(); syncUI();
-spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
+spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,275);
 showToast(`⚡ Живая вода (демо): +${WATER_CONFIG.liveWarmth} 🌲 к прогрессу, +${WATER_CONFIG.liveLights} 💡 огонька, +${WATER_CONFIG.liveSparks} 🔥`);
 },
-onCancel:()=>{}
+onCancel:()=>{
+}
 });
 return;
 }
-startWaterAnim(false);
-if(isBackendReady()){
 if(waterInFlight) return;
 waterInFlight=true;
+startWaterAnim(false);
+const btnWater=document.getElementById("btnWater");
+btnWater.disabled=true;
+btnWater.classList.add("cd");
+btnWater.textContent="💧 Поливаем...";
 try{
+if(isBackendReady()){
 const data=await window.ElkaBackend.water();
 const cdTs=data && data.user && data.user.water_cd_end ? parseTs(data.user.water_cd_end) : 0;
 state.waterCdEnd=Math.max(cdTs,Date.now()+WATER_CONFIG.cooldownMs);
-syncUI();
 showToast(`💧 +${WATER_CONFIG.lights} 💡, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth} 🌲`);
+} else {
+if(state.waterDay!==todayStr()){ state.waterDay=todayStr(); state.waterCount=0; }
+state.waterCount++;
+state.waterCdEnd=now+WATER_CONFIG.cooldownMs;
+gainWarmth(WATER_CONFIG.warmth);
+addLights(WATER_CONFIG.lights);
+state.sparks+=WATER_CONFIG.sparks;
+markDirty();
+spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
+showToast(`💧 +${WATER_CONFIG.lights} 💡, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth} 🌲`);
+}
 }catch(err){
+waterAnimState.active=false;
 if(err && err.details && typeof err.details.secondsLeft==="number"){
 state.waterCdEnd=Date.now()+err.details.secondsLeft*1000;
-syncUI();
 } else if(err && String(err.message||"").toLowerCase().includes("limit")){
 state.waterDay=todayStr();
 state.waterCount=WATER_CONFIG.dailyLimit;
-syncUI();
+} else {
+showToast("Не удалось полить ёлку");
 }
 }finally{
 waterInFlight=false;
-}
-return;
+btnWater.disabled=false;
+syncUI();
 }
 if(state.waterDay!==todayStr()){ state.waterDay=todayStr(); state.waterCount=0; }
 state.waterCount++;
