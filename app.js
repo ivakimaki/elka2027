@@ -897,7 +897,7 @@ addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
 const midZ = (pB1.z + pB2.z) * 0.5;
-if(midZ < 0){
+if(midZ < 0 && Math.abs(midZ) >= rBot * 0.35){
 const snowFrac = 0.14;
 const yOuter = yBot - edgeDrop;
 const yInner = Math.min(yTop, yOuter + snowFrac * (yTop - yOuter));
