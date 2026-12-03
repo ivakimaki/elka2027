@@ -867,8 +867,9 @@ const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,
 addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
-if((t*7+s*13)%3!==0){
-const snowFrac = 0.10 + ((t + s) % 11) * 0.01;
+const midZ = (pB1.z + pB2.z) * 0.5;
+if(midZ < 0){
+const snowFrac = 0.14;
 const yOuter = yBot - edgeDrop;
 const yInner = Math.min(yTop, yOuter + snowFrac * (yTop - yOuter));
 const rInner = rBot + snowFrac * (rTop - rBot);
