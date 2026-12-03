@@ -776,6 +776,13 @@ const skyGrad=ctx.createLinearGradient(0,0,0,H);
 skyGrad.addColorStop(0,"#050914"); skyGrad.addColorStop(0.65,"#0b1528"); skyGrad.addColorStop(1,"#101e36");
 ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,H);
 for(let i=0;i<starsBg.length;i++){ const s=starsBg[i]; const a=0.25+0.45*Math.sin(timeSec*1.4+s.p); ctx.fillStyle=`rgba(225,238,255,${a.toFixed(2)})`; ctx.fillRect(s.x,s.y,s.r,s.r); }
+const moonX=W*0.74, moonY=H*0.22, moonR=H*0.02;
+const moonSprite=getGlowSprite("180, 220, 255");
+const moonGlowR=moonR*3.8;
+ctx.save(); ctx.globalAlpha=0.45; ctx.globalCompositeOperation="lighter";
+ctx.drawImage(moonSprite,moonX-moonGlowR,moonY-moonGlowR,moonGlowR*2,moonGlowR*2);
+ctx.restore();
+ctx.fillStyle="#f2f8ff"; ctx.beginPath(); ctx.arc(moonX,moonY,moonR,0,Math.PI*2); ctx.fill();
 const tGrowth=clamp((TREE_CONFIG.growthCm-45)/(250-45),0,1);
 const cx=W*0.5; const groundY=H*0.72+camPanY;
 const scale=(H*0.56/250)*camZoom;
@@ -791,6 +798,28 @@ const gapPct=lerp(TREE_CONFIG.gapSmall,TREE_CONFIG.gapLarge,tGrowth)/100;
 const droopVal=lerp(TREE_CONFIG.droopSmall,TREE_CONFIG.droopLarge,tGrowth)/100;
 const sides=TREE_CONFIG.sides;
 const cosA=Math.cos(rotY), sinA=Math.sin(rotY);
+ctx.fillStyle="#132238";
+ctx.beginPath();
+for(let i=0;i<14;i++){
+const dx=(i/13)*W*1.2 - W*0.1;
+const dh=H*0.14*((Math.sin(i*37.5)+1)*0.4 + 0.6);
+const dBaseY=groundY - camPanY*0.15 - 12;
+ctx.moveTo(dx, dBaseY);
+ctx.lineTo(dx - H*0.04, dBaseY);
+ctx.lineTo(dx, dBaseY - dh);
+}
+ctx.fill();
+ctx.fillStyle="#0d1726";
+ctx.beginPath();
+for(let i=0;i<12;i++){
+const bx=(i/11)*W*1.1 - W*0.05;
+const bh=H*0.10*((Math.cos(i*23.1)+1)*0.45 + 0.55);
+const bBaseY=groundY - camPanY*0.35 - 4;
+ctx.moveTo(bx, bBaseY);
+ctx.lineTo(bx - H*0.05, bBaseY);
+ctx.lineTo(bx, bBaseY - bh);
+}
+ctx.fill();
 ctx.fillStyle="#0e1a2e";
 ctx.beginPath(); ctx.ellipse(cx,groundY+34*camZoom,W*0.9*camZoom,52*camZoom,0,0,Math.PI*2); ctx.fill();
 if(!state.sceneReady){
