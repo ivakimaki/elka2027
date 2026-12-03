@@ -17,7 +17,7 @@ const TREE_LEVELS=[
 ];
 const MILESTONE_LEVELS=[4,7,9,11];
 const TREE_CONFIG={model:"skirt_pyramid",growthCm:45,tiersSmall:2,tiersLarge:11,gapSmall:10,gapLarge:35,sides:6,widthSmall:19,widthLarge:41,trunkHSmall:24,trunkHLarge:16,trunkRadius:30,droopSmall:-25,droopLarge:35,hue:135,lightness:12,contrast:28,frost:45};
-const LIGHT_CONFIG={shape:"icicle",palette:"champagne",layout:"spiral",count:4,turns:9,bottomStart:-0.06,size:0.5,glowR:21,glowA:0.3,offset:1.03,twinkle:1.3,treeLit:0.3};
+const LIGHT_CONFIG={shape:"icicle",palette:"champagne",layout:"spiral",count:4,turns:9,bottomStart:0,size:0.5,glowR:21,glowA:0.3,offset:1.03,twinkle:1.3,treeLit:0.3};
 const PALETTES={
 champagne:{name:"Шампань",cost:0,altStars:0,colors:[{core:"#fffdf8",mid:"#f9e3b4",glow:"247, 217, 156"},{core:"#fffaf0",mid:"#f2d08f",glow:"242, 208, 143"}]},
 warm_gold:{name:"Золото",cost:60,altStars:10,colors:[{core:"#fff9e6",mid:"#ffd166",glow:"255, 200, 80"},{core:"#fff5d6",mid:"#f4b942",glow:"244, 185, 66"}]},
@@ -874,8 +874,7 @@ const lowestRimY=tierMeta.length>0?tierMeta[0].yRim:trunkH;
 const apexY=tierMeta.length>0?tierMeta[tierMeta.length-1].yTop:totalH;
 const bottomMargin=crownH*LIGHT_CONFIG.bottomStart;
 const spiralTurns=clamp(count/6,2.5,14);
-let prevLightWorld=null;
-let prevLightProj=null;
+const lightsWorldCoords=[];
 for(let i=0;i<count;i++){
 const u=count===1?0.35:(i/(count-1));
 const startY=lowestRimY+bottomMargin;
@@ -891,18 +890,35 @@ const wz=Math.sin(angle)*rAtY;
 const p=projectExact(wx,wy,wz,cx,groundY,cosA,sinA,scale);
 const col=pal[i%pal.length];
 const twinkleWave=0.72+0.28*Math.sin(timeSec*LIGHT_CONFIG.twinkle*2.4+i*1.9);
-if(prevLightWorld && prevLightProj){
-const dist3d=Math.hypot(wx-prevLightWorld.x, wy-prevLightWorld.y, wz-prevLightWorld.z);
-const midWorldX=(wx+prevLightWorld.x)*0.5;
-const midWorldY=(wy+prevLightWorld.y)*0.5 - Math.min(8, dist3d * 0.2);
-const midWorldZ=(wz+prevLightWorld.z)*0.5;
-const midProj=projectExact(midWorldX, midWorldY, midWorldZ, cx, groundY, cosA, sinA, scale);
-const avgZ=(p.z+prevLightProj.z)*0.5;
-drawList.push({type:"wire",z:avgZ,x1:prevLightProj.sx,y1:prevLightProj.sy,cx:midProj.sx,cy:midProj.sy,x2:p.sx,y2:p.sy,zAvg:avgZ,baseRadius:baseRadius});
-}
-prevLightWorld={x:wx,y:wy,z:wz};
-prevLightProj={sx:p.sx,sy:p.sy,z:p.z};
+lightsWorldCoords.push({wx,wy,wz});
 drawList.push({type:"light",z:p.z-1.5,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkle:twinkleWave});
+}
+for(let i=0;i<lightsWorldCoords.length-1;i++){
+const p1W=lightsWorldCoords[i];
+const p2W=lightsWorldCoords[i+1];
+const distHoriz=Math.hypot(p2W.wx-p1W.wx, p2W.wz-p1W.wz);
+const maxDrop=Math.min(distHoriz*0.06, 3.0);
+const subPtsW=[];
+for(let sub=0; sub<=3; sub++){
+const sf=sub/3;
+const sAngle=lerp(i/(count-1)*spiralTurns*Math.PI*2, (i+1)/(count-1)*spiralTurns*Math.PI*2, sf);
+const sY=lerp(p1W.wy, p2W.wy, sf);
+const shNorm=clamp((sY-lowestRimY)/Math.max(1,apexY-lowestRimY),0,1);
+const sConeR=baseRadius*(1-shNorm*0.86);
+const sR=Math.max(3,sConeR)*LIGHT_CONFIG.offset;
+const sX=Math.cos(sAngle)*sR;
+const sZ=Math.sin(sAngle)*sR;
+const parabolaDrop=maxDrop * 4 * sf * (1 - sf);
+subPtsW.push({x:sX, y:sY-parabolaDrop, z:sZ});
+}
+for(let sub=0; sub<3; sub++){
+const sp1=subPtsW[sub];
+const sp2=subPtsW[sub+1];
+const pp1=projectExact(sp1.x, sp1.y, sp1.z, cx, groundY, cosA, sinA, scale);
+const pp2=projectExact(sp2.x, sp2.y, sp2.z, cx, groundY, cosA, sinA, scale);
+const avgZ=(pp1.z+pp2.z)*0.5;
+drawList.push({type:"wire",z:avgZ,x1:pp1.sx,y1:pp1.sy,x2:pp2.sx,y2:pp2.sy,zAvg:avgZ,baseRadius:baseRadius});
+}
 }
 screenGiftHitboxes=[];
 const N=state.groundGifts.length;
@@ -929,14 +945,14 @@ for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k].sx,pts[k].sy);
 ctx.closePath(); ctx.fillStyle="#3b2416"; ctx.fill();
 } else if(item.type==="wire"){
 const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
-const depthFade=depthNorm>0.15?Math.max(0.28,1-(depthNorm-0.15)*0.75):1.0;
+const depthFade=depthNorm>0.15?Math.max(0.25,1-(depthNorm-0.15)*0.8):1.0;
 ctx.save();
-ctx.globalAlpha=Math.min(1, depthFade * 0.85);
-ctx.strokeStyle="#2b332b";
-ctx.lineWidth=Math.max(0.8, 1.0 * camZoom);
+ctx.globalAlpha=Math.min(1, depthFade * 0.33);
+ctx.strokeStyle="#3a423a";
+ctx.lineWidth=Math.max(0.4, 0.7 * camZoom);
 ctx.beginPath();
 ctx.moveTo(item.x1, item.y1);
-ctx.quadraticCurveTo(item.cx, item.cy, item.x2, item.y2);
+ctx.lineTo(item.x2, item.y2);
 ctx.stroke();
 ctx.restore();
 } else if(item.type==="light"){
