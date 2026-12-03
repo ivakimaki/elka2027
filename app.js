@@ -853,6 +853,7 @@ const twist=t*0.35;
 const edgeDrop=rBot*droopVal*(1-frac*0.65);
 tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot,twist});
 for(let s=0;s<sides;s++){
+if((t*7+s*13)%3===0) continue;
 const a1=(s/sides)*Math.PI*2+twist;
 const a2=((s+1)/sides)*Math.PI*2+twist;
 const aMid=(a1+a2)*0.5;
@@ -867,7 +868,10 @@ const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,
 addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
-drawList.push({type:"snowcap",z:faceZ,x1:pB1.sx,y1:pB1.sy-2,x2:pB2.sx,y2:pB2.sy-2,t,s});
+const snowFrac=0.18+0.12*((t*3+s*5)%11)/10+((t*11+s*7)%13 - 6)/100;
+const pMid1=projectExact(Math.cos(a1)*(rBot*(1-snowFrac)+rTop*snowFrac),yBot-edgeDrop*(1-snowFrac)+yTop*snowFrac,Math.sin(a1)*(rBot*(1-snowFrac)+rTop*snowFrac),cx,groundY,cosA,sinA,scale);
+const pMid2=projectExact(Math.cos(a2)*(rBot*(1-snowFrac)+rTop*snowFrac),yBot-edgeDrop*(1-snowFrac)+yTop*snowFrac,Math.sin(a2)*(rBot*(1-snowFrac)+rTop*snowFrac),cx,groundY,cosA,sinA,scale);
+drawList.push({type:"snowcap",z:faceZ,pts:[pB1,pB2,pMid2,pMid1]});
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
 }
@@ -946,12 +950,17 @@ ctx.beginPath(); ctx.moveTo(pts[0].sx,pts[0].sy);
 for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k].sx,pts[k].sy);
 ctx.closePath(); ctx.fillStyle="#3b2416"; ctx.fill();
 } else if(item.type==="snowcap"){
+const pts=item.pts;
 ctx.save();
 ctx.globalAlpha=0.8;
-ctx.strokeStyle="rgba(235,245,255,1)";
-ctx.lineWidth=(1.8+((item.t*3+item.s*5)%4)*0.25)*camZoom;
-ctx.lineCap="round";
-ctx.beginPath(); ctx.moveTo(item.x1,item.y1); ctx.lineTo(item.x2,item.y2); ctx.stroke();
+ctx.fillStyle="rgba(225,242,255,0.85)";
+ctx.beginPath();
+ctx.moveTo(pts[0].sx,pts[0].sy);
+ctx.lineTo(pts[1].sx,pts[1].sy);
+ctx.lineTo(pts[2].sx,pts[2].sy);
+ctx.lineTo(pts[3].sx,pts[3].sy);
+ctx.closePath();
+ctx.fill();
 ctx.restore();
 } else if(item.type==="wire"){
 const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
