@@ -868,9 +868,12 @@ const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,
 addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
-const snowFrac=0.18+0.12*((t*3+s*5)%11)/10+((t*11+s*7)%13 - 6)/100;
-const pMid1=projectExact(Math.cos(a1)*(rBot*(1-snowFrac)+rTop*snowFrac),yBot-edgeDrop*(1-snowFrac)+yTop*snowFrac,Math.sin(a1)*(rBot*(1-snowFrac)+rTop*snowFrac),cx,groundY,cosA,sinA,scale);
-const pMid2=projectExact(Math.cos(a2)*(rBot*(1-snowFrac)+rTop*snowFrac),yBot-edgeDrop*(1-snowFrac)+yTop*snowFrac,Math.sin(a2)*(rBot*(1-snowFrac)+rTop*snowFrac),cx,groundY,cosA,sinA,scale);
+const snowFrac = 0.10 + ((t + s) % 11) * 0.01;
+const yOuter = yBot - edgeDrop;
+const yInner = Math.min(yTop, yOuter + snowFrac * (yTop - yOuter));
+const rInner = rBot + snowFrac * (rTop - rBot);
+const pMid1 = projectExact(Math.cos(a1) * rInner, yInner, Math.sin(a1) * rInner, cx, groundY, cosA, sinA, scale);
+const pMid2 = projectExact(Math.cos(a2) * rInner, yInner, Math.sin(a2) * rInner, cx, groundY, cosA, sinA, scale);
 drawList.push({type:"snowcap",z:faceZ,pts:[pB1,pB2,pMid2,pMid1]});
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
