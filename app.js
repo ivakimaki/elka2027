@@ -1579,15 +1579,6 @@ waterInFlight=false;
 btnWater.disabled=false;
 syncUI();
 }
-if(state.waterDay!==todayStr()){ state.waterDay=todayStr(); state.waterCount=0; }
-state.waterCount++;
-state.waterCdEnd=now+WATER_CONFIG.cooldownMs;
-gainWarmth(WATER_CONFIG.warmth);
-addLights(WATER_CONFIG.lights);
-state.sparks+=WATER_CONFIG.sparks;
-markDirty(); syncUI();
-spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
-showToast(`💧 +${WATER_CONFIG.lights} 💡, +${WATER_CONFIG.sparks} 🔥, прогресс +${WATER_CONFIG.warmth} 🌲`);
 }
 
 document.getElementById("btnWater").addEventListener("click",doWater);
