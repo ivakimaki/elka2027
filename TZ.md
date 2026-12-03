@@ -9,6 +9,8 @@
 
 ## 1. ОБЗОР ПРОЕКТА
 
+> **Официальный канал и чат поддержки:** `@elka_2027_club`
+
 ### 1.1 Продукт
 Вирусная предновогодняя idle-игра в формате Telegram Mini App. Игрок выращивает
 виртуальную ёлку в ночном зимнем лесу: поливает её, приглашает друзей (те зажигают
@@ -74,9 +76,13 @@ elka2027/
 ├── app.js         ← игровая логика + хуки для бэкенда
 ├── backend.js     ← Supabase-адаптер
 ├── debug.js       ← диагностика + debug-панель (опционально)
+├── share.jpg      ← графический баннер для шаринга в #sheetShare
 └── privacy.html   ← политика конфиденциальности
 
-### 3.2 Порядок загрузки в `index.html`
+### 3.2 Порядок загрузки в `index.html` и подключение debug.js
+- `debug.js` не грузится для обычных игроков автоматически.
+- Режим поддержки (`?startapp=support`) показывает только диагностику.
+- Полный дебаг-режим запоминается в `localStorage` по секретному ключу и имеет кнопку отключения.
 ```html
 <head>
   <link rel="stylesheet" href="styles.css">
@@ -139,7 +145,7 @@ water(), visit⁦(ownerId)⁩,
 buyGift⁦(ownerId, kind, message)⁩, buyStarLevel⁦(level)⁩,
 buyStarGift⁦(ownerId)⁩, buyLiveWater(),
 createInvoice⁦(params)⁩, openInvoice⁦(link, payload)⁩,
-getDonorIds(), getTreesPreview⁦(ids)⁩, getFriendsCarousel⁦(localVisitedIds)⁩,
+getDonorIds(), getTreesPreview⁦(ids)⁩, getFriendsCarousel⁦(localVisitedIds)⁩, get_my_friends_carousel(),
 getMyShareLink(), copyText⁦(text)⁩,
 getState(), reload()
 
@@ -439,58 +445,9 @@ create policy visits_sel on visits for select using (auth.uid()::text = owner_id
   статус загрузки, тест 🧪 с реальными данными, копирование 📋, перехват логов консоли.
 - На бэкенде есть **все** Edge Functions и поле `users.invite_code`.
 
-### 7.2 Что НЕ работает / ближайшие задачи 🚨
+### 7.2 Текущее состояние
 
-> **Статус деплоя и проверки v15.1:** Цепочка оплаты инвойсов через Telegram Stars (`create-invoice` и `tg-webhook`) полностью синхронизирована с фронтендом. Передаются корректные поля, access_token и обрабатывается статус successful_payment.
-
-> **Статус деплоя и проверки v15.1:** Edge Functions `tg-auth` и `do-water` деплойнуты и проверены в Supabase. При входе через Telegram Mini App в диагностике 🔍 фиксируется `initialized: true`. Однократное событие `app_open` регистрируется на сервере в `tg-auth`, а клик по кнопке «Полить» выполняет Edge Function `do-water` и записывает событие `water` в таблицу `events`.
-
-> **Контекст:** ранее обнаруживались и исправлялись проблемы: файл был назван
-> `style.css` вместо `styles.css` (переименован), пути импортов сделаны относительными,
-> добавлена строка подключения `supabase-js`. После этого диагностика показала, что
-> `tg-auth` отвечает 200, но тест 🧪 писал «SUPABASE не настроен», а `ElkaBackend`
-> не инициализировался, потому что глобальные константы `SUPABASE_URL` /
-> `SUPABASE_ANON_KEY` не были объявлены на странице.
-
-**Задача 1 — объявить конфиг и загрузить адаптер.**
-В `index.html` в `<head>` должны быть константы:
-```html
-<script>
-const SUPABASE_URL = 'https://mrhomyamfrqbxeazrtzm.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_OvCWw_CiJz9n0pj83aIyTA_bAh5Hj73';
-const USE_BACKEND = true;
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-```
-и подключён `backend.js` (создаёт `window.ElkaBackend`).
-
-**Задача 2 — подключить `do-water` к кнопке полива.**
-Сейчас `btnWater` выполняет локальную логику и не вызывает `window.ElkaBackend.water()`.
-Нужен вызов с фолбэком на локальную логику при ошибке/офлайне.
-
-**Задача 3 — подключить покупки за Stars.**
-Кнопки звёзд (ур. 3–5), подарков другу, звезды другу, живой воды должны вызывать
-`buyStarLevel()`, `buyGift()`, `buyStarGift()`, `buyLiveWater()` вместо локального демо.
-
-**Задача 4 — карусель друзей с реальными данными.**
-Использовать `getFriendsCarousel(localVisitedIds)` (объединяет локально посещённых и
-доноров подарков через `get_trees_preview`), а не только демо-список.
-
-**Задача 5 — инвайт-ссылка через `invite_code`.**
-`getMyShareLink()` должен возвращать `currentUserRow.invite_code` (короткий код),
-а `parseOwnerIdFromStartParam()` — резолвить короткий код в `tg_id` через запрос к БД
-(см. раздел 3.5).
-
-**Задача 6 — хуки `ElkaClientHooks` в `app.js`.**
-Убедиться, что `app.js` заполняет `getSnapshot` / `applySnapshot` / `patchSnapshot`
-через `Object.assign(window.ElkaClientHooks, {...})` (см. раздел 3.3), иначе снапшот с
-сервера не применится.
-
-**Задача 7 — проверка под ключ (✅ решено в v15.1).**
-Ключ `sb_publishable_...` передаётся только в заголовок `apikey` (без `Authorization: Bearer sb_publishable_...`).
-После получения `access_token` от `tg-auth` клиент пересоздаётся через `createSupabaseClient(accessToken)` с явным
-`global.headers.Authorization = 'Bearer ' + accessToken`, чтобы все PostgREST-запросы и Edge Functions гарантированно шли с JWT.
-Событие `app_open` логируется только сервером в `tg-auth` (без дубля на клиенте), а `APP_VERSION` выводится в правом верхнем углу панелей `debug.js`.
+> Проект успешно запущен в продакшен. Все механики (полив, визиты, покупки за Stars через `create-invoice` и `tg-webhook`, карусель друзей с RPC-методом `get_my_friends_carousel`, реферальные короткие ссылки `invite_code`, баннер `share.jpg`) полностью функционируют.
 
 ---
 
@@ -580,7 +537,8 @@ const USE_BACKEND = true;
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `USE_BACKEND` объявлены в `index.html`,
   `backend.js` подключён до `app.js`, хуки `ElkaClientHooks` заполнены в `app.js`.
 
-## 14. Перед запуском в продакшен
-
-- Вернуть боевые цены Stars на бэкенде в файле `supabase/functions/create-invoice/index.ts`.
-- Скрыть дебаг-панель `debug.js` для обычных игроков (параметр `?debug=1` или старт-параметр `debug`).
+## 14. UX-механики и продакшен-особенности
+- Плавный световой блик (`btnShimmer`) на активных кнопках раз в 8 секунд.
+- Короткий текст до 70 символов для Bio при нажатии на кнопку копирования с эмодзи ёлки.
+- Мгновенный `flushSave(true)` при покупке улучшений за Искры.
+- Скрытие верхнего HUD до готовности сцены при переходе по инвайт-ссылке друга.
