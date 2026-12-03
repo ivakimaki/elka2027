@@ -1639,6 +1639,8 @@ btnWater.textContent=`💧 Полить`;
 }
 const giftBadge=document.getElementById("giftCdBadge");
 giftBadge.textContent=(state.dailyLastDate===todayStr())?fmtHMS(msUntilMidnight()):"Готов!";
+const btnDailyGift=document.getElementById("btnDailyGift");
+if(btnDailyGift) btnDailyGift.classList.toggle("ready", state.dailyLastDate !== todayStr());
 const dgi=document.getElementById("dailyGiftInfo");
 if(dgi){ const dk=getDailyGiftKind(); const dItem=GIFT_ITEMS.find(x=>x.kind===dk); dgi.textContent=`Скидка дня: ${dItem.label} · −25% · ${fmtHMS(msUntilMidnight())}`; }
 const dkNow=dailyKey();
