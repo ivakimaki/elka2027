@@ -859,13 +859,15 @@ const aMid=(a1+a2)*0.5;
 const pB1=projectExact(Math.cos(a1)*rBot,yBot-edgeDrop,Math.sin(a1)*rBot,cx,groundY,cosA,sinA,scale);
 const pB2=projectExact(Math.cos(a2)*rBot,yBot-edgeDrop,Math.sin(a2)*rBot,cx,groundY,cosA,sinA,scale);
 const light=Math.sin(aMid+rotY+0.55);
-if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); addTri(pB1,pB2,pApex,light,true); }
+let faceZ=0;
+if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); addTri(pB1,pB2,pApex,light,true); faceZ=(pB1.z+pB2.z+pApex.z)/3; }
 else {
 const pT1=projectExact(Math.cos(a1)*rTop,yTop,Math.sin(a1)*rTop,cx,groundY,cosA,sinA,scale);
 const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,sinA,scale);
-addTri(pB1,pB2,pT2,light+0.1,true);
+addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
+drawList.push({type:"snowcap",z:faceZ,x1:pB1.sx,y1:pB1.sy-2,x2:pB2.sx,y2:pB2.sy-2,t,s});
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
 }
@@ -943,6 +945,14 @@ const pts=item.pts;
 ctx.beginPath(); ctx.moveTo(pts[0].sx,pts[0].sy);
 for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k].sx,pts[k].sy);
 ctx.closePath(); ctx.fillStyle="#3b2416"; ctx.fill();
+} else if(item.type==="snowcap"){
+ctx.save();
+ctx.globalAlpha=0.8;
+ctx.strokeStyle="rgba(235,245,255,1)";
+ctx.lineWidth=(1.8+((item.t*3+item.s*5)%4)*0.25)*camZoom;
+ctx.lineCap="round";
+ctx.beginPath(); ctx.moveTo(item.x1,item.y1); ctx.lineTo(item.x2,item.y2); ctx.stroke();
+ctx.restore();
 } else if(item.type==="wire"){
 const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
 const depthFade=depthNorm>0.15?Math.max(0.25,1-(depthNorm-0.15)*0.8):1.0;
