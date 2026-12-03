@@ -494,6 +494,12 @@ return { sx:cx+rx*scale*persp, sy:baseY-(y+rz*CAM_TILT)*scale*persp, z:rz, persp
 }
 
 let fxParticles=[];
+const waterAnimState = { active: false, startTime: 0, duration: 1500, isLive: false };
+function startWaterAnim(isLive) {
+  waterAnimState.active = true;
+  waterAnimState.startTime = performance.now();
+  waterAnimState.isLive = !!isLive;
+}
 function spawnBurst(cx,cy,baseHue){
 const n=36;
 for(let i=0;i<n;i++){
@@ -502,6 +508,83 @@ const speed=60+Math.random()*140;
 fxParticles.push({ x:cx, y:cy, vx:Math.cos(a)*speed, vy:Math.sin(a)*speed, life:1.6+Math.random()*0.8, age:0, hue:baseHue+Math.random()*40-20 });
 }
 }
+function drawWaterAnim(now) {
+  const elapsed = now - waterAnimState.startTime;
+  if (!waterAnimState.active || elapsed > waterAnimState.duration) {
+    waterAnimState.active = false;
+    return;
+  }
+  const progress = elapsed / waterAnimState.duration;
+  let alpha = 1;
+  if (progress < 0.13) {
+    alpha = progress / 0.13;
+  } else if (progress > 0.83) {
+    alpha = (1 - progress) / 0.17;
+  }
+  alpha = clamp(alpha, 0, 1);
+
+  const cx = W * 0.5;
+  const groundY = H * 0.72 + camPanY;
+  const sc = (H * 0.56 / 250) * camZoom;
+
+  const isLive = waterAnimState.isLive;
+  const colCore = isLive ? "#c084fc" : "#38bdf8";
+  const colGlow = isLive ? "192, 132, 252" : "56, 189, 248";
+  const canColor = isLive ? "#a855f7" : "#0284c7";
+  const streamColor = isLive ? "#f3e8ff" : "#bae6fd";
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.globalCompositeOperation = "lighter";
+
+  const canX = cx - 75 * camZoom;
+  const canY = groundY - 45 * camZoom;
+  const angle = Math.PI * 0.22;
+
+  ctx.save();
+  ctx.translate(canX, canY);
+  ctx.rotate(angle);
+  ctx.fillStyle = canColor;
+  ctx.beginPath();
+  ctx.roundRect(-22 * camZoom, -12 * camZoom, 36 * camZoom, 26 * camZoom, 8 * camZoom);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.4)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = streamColor;
+  ctx.fillRect(14 * camZoom, -4 * camZoom, 12 * camZoom, 5 * camZoom);
+  ctx.restore();
+
+  const spoutX = canX + 28 * camZoom;
+  const spoutY = canY + 12 * camZoom;
+  const targetX = cx - 4 * camZoom;
+  const targetY = groundY;
+
+  ctx.strokeStyle = streamColor;
+  ctx.lineWidth = Math.max(1.5, 3 * camZoom);
+  ctx.beginPath();
+  ctx.moveTo(spoutX, spoutY);
+  ctx.quadraticCurveTo(cx - 35 * camZoom, groundY - 30 * camZoom, targetX, targetY);
+  ctx.stroke();
+
+  for (let i = 0; i < 6; i++) {
+    const tProg = ((now * 0.003 + i * 0.18) % 1);
+    const px = lerp(spoutX, targetX, tProg) + (Math.random() - 0.5) * 4;
+    const py = lerp(spoutY, targetY, tProg) - Math.sin(tProg * Math.PI) * 18 * camZoom;
+    ctx.fillStyle = colCore;
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(1.5, 2.5 * camZoom), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const glowSprite = getGlowSprite(colGlow);
+  const gR = 32 * camZoom;
+  ctx.drawImage(glowSprite, targetX - gR, targetY - gR, gR * 2, gR * 2);
+
+  ctx.restore();
+}
+
 function updateFx(dt){
 for(let i=fxParticles.length-1;i>=0;i--){
 const p=fxParticles[i]; p.age+=dt;
@@ -859,6 +942,7 @@ ctx.beginPath(); ctx.arc(fl.x,fl.y,fl.r,0,Math.PI*2); ctx.fill();
 }
 updateSanta(performance.now(),timeSec);
 updateFireworks(performance.now());
+drawWaterAnim(performance.now());
 updateFx(dt);
 }
 
@@ -1429,6 +1513,7 @@ if(status==="paid") spawnBurst(lastBaseScreen.x,lastBaseScreen.y-50,200);
 return;
 }
 if(state.liveWaterDay!==todayStr()){ state.liveWaterDay=todayStr(); state.liveWaterCount=0; }
+startWaterAnim(true);
 state.liveWaterCount++;
 gainWarmth(WATER_CONFIG.liveWarmth);
 addLights(WATER_CONFIG.liveLights);
@@ -1441,6 +1526,7 @@ onCancel:()=>{}
 });
 return;
 }
+startWaterAnim(false);
 if(isBackendReady()){
 if(waterInFlight) return;
 waterInFlight=true;
