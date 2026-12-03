@@ -1519,7 +1519,7 @@ else window.open(shareLink,"_blank");
 }
 document.getElementById("btnCopyBio").addEventListener("click",async()=>{
 updateShareLinkUI();
-const txt=document.getElementById("bioText").textContent.trim();
+const txt=`🎄 Вырасти Ёлку 2027 в ТГ → ${getShareUrl()}`;
 if(window.ElkaBackend && typeof window.ElkaBackend.copyText==="function"){
 await window.ElkaBackend.copyText(txt).catch(()=>{});
 } else if(navigator.clipboard){
@@ -1528,7 +1528,7 @@ navigator.clipboard.writeText(txt).catch(()=>{});
 if(isBackendReady() && window.ElkaBackend.trackEvent){
 window.ElkaBackend.trackEvent("share_copied",{code:window.ElkaBackend.getMyShareLink()});
 }
-showToast("📋 Скопировано! Вставьте в Bio.",true);
+showToast("Скопировано для профиль (Bio)!",true);
 });
 if(document.getElementById("btnSimVisit")) document.getElementById("btnSimVisit").addEventListener("click",()=>{
 if(state.visitDay!==todayStr()){ state.visitDay=todayStr(); state.visitCount=0; }
