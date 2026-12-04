@@ -517,14 +517,10 @@ prevPinchDist=dist;
 }
 });
 function handlePointerEnd(e){
-if(activePointers.size === 1) {
-  if (!movedInTouch || (performance.now() - lastMoveTime > 90)) {
-    spinVel = 0;
-  }
-}
 if(downPos && activePointers.size===1){
 const moveDist=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);
 if(moveDist<10){
+spinVel = 0;
 const rect=canvas.getBoundingClientRect();
 const cx=e.clientX-rect.left, cy=e.clientY-rect.top;
 if(santaActive && Math.hypot(cx-santaX,cy-santaY)<Math.max(44,52*camZoom)){ catchSanta(); activePointers.delete(e.pointerId); if(activePointers.size===0){ prevSingleX=null; prevSingleY=null; downPos=null; prevPinchDist=null; dragMode=null; } return; }
@@ -1916,7 +1912,7 @@ let lastTime=performance.now();
 function loop(now){
 const dt=Math.min(0.05,(now-lastTime)/1000);
 lastTime=now;
-if(activePointers.size===0){ rotY += spinVel * dt; const targetSpin = BASE_SPIN * spinDir; spinVel += (targetSpin - spinVel) * Math.min(1, dt * 1.15); } else if(!movedInTouch && performance.now() - touchDownTime > 70) { spinVel *= Math.max(0, 1 - dt * 12); }
+if(dragMode !== 'rotate'){ rotY += spinVel * dt; const targetSpin = BASE_SPIN * spinDir; spinVel += (targetSpin - spinVel) * Math.min(1, dt * 1.15); }
 renderScene(now/1000,dt);
 requestAnimationFrame(loop);
 }
