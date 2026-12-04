@@ -411,7 +411,7 @@ if(statusEl) statusEl.textContent = (opts && opts.status) || "Готовим л�
 overlay.classList.remove("hidden");
 if(loaderTimer) clearTimeout(loaderTimer);
 loaderTimer = setTimeout(()=>{
-ideLoader();
+hideLoader();
 }, 6000);
 }
 function hideLoader(){
