@@ -855,8 +855,8 @@ const droopVal=lerp(TREE_CONFIG.droopSmall,TREE_CONFIG.droopLarge,tGrowth)/100;
 const sides=TREE_CONFIG.sides;
 const cosA=Math.cos(rotY), sinA=Math.sin(rotY);
 const zoomK = 0.55 + 0.45 * Math.max(0.7, Math.min(2.2, camZoom));
-const distBaseY = Math.max(H*0.72 + camPanY*0.45 + 6*camZoom, horizonLineY + 3*camZoom);
-const nearBaseY = Math.max(H*0.72 + camPanY*0.62 + 14*camZoom, horizonLineY + 8*camZoom);
+const distBaseY = Math.max(H*0.72 - H*0.11*camZoom + camPanY*0.45 + 3*camZoom, horizonLineY + 3*camZoom);
+const nearBaseY = Math.max(H*0.72 - H*0.11*camZoom + camPanY*0.62 + 8*camZoom, horizonLineY + 8*camZoom);
 ctx.fillStyle="#16253b";
 for(let i=0;i<18;i++){
 const centerDistNorm=(-0.2 + (i/17)*1.4);
