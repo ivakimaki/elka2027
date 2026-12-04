@@ -873,7 +873,7 @@ const pBotL=projectExact(-trunkR,0,0,cx,groundY,1,0,scale);
 const pBotR=projectExact(trunkR,0,0,cx,groundY,1,0,scale);
 const pTopL=projectExact(-trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
 const pTopR=projectExact(trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
-drawList.push({type:"trunk",z:-99999,pts:[pBotL,pBotR,pTopR,pTopL]});
+drawList.push({type:"trunk",z:10000,pts:[pBotL,pBotR,pTopR,pTopL]});
 const stepH=crownH/tiersCount;
 const tierMeta=[];
 for(let t=0;t<tiersCount;t++){
@@ -896,20 +896,20 @@ const pB1=projectExact(Math.cos(a1)*rBot,yBot-edgeDrop,Math.sin(a1)*rBot,cx,grou
 const pB2=projectExact(Math.cos(a2)*rBot,yBot-edgeDrop,Math.sin(a2)*rBot,cx,groundY,cosA,sinA,scale);
 const light=Math.sin(aMid+rotY+0.55);
 let faceZ=0;
-if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); const avgZ=(pB1.z+pB2.z+pApex.z)/3 - t*1000; addTriWithCustomZ(pB1,pB2,pApex,light,true,avgZ); faceZ=avgZ; }
+if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); const avgZ=(pB1.z+pB2.z+pApex.z)/3 - t*2; addTriWithCustomZ(pB1,pB2,pApex,light,true,avgZ); faceZ=avgZ; }
 else {
 const pT1=projectExact(Math.cos(a1)*rTop,yTop,Math.sin(a1)*rTop,cx,groundY,cosA,sinA,scale);
 const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,sinA,scale);
-const avgZ1=(pB1.z+pB2.z+pT2.z)/3 - t*1000;
+const avgZ1=(pB1.z+pB2.z+pT2.z)/3 - t*2;
 addTriWithCustomZ(pB1,pB2,pT2,light+0.1,true,avgZ1);
 faceZ=avgZ1;
-const avgZ2=(pB1.z+pT2.z+pT1.z)/3 - t*1000;
+const avgZ2=(pB1.z+pT2.z+pT1.z)/3 - t*2;
 addTriWithCustomZ(pB1,pT2,pT1,light-0.12,true,avgZ2);
 }
 const minZ = Math.min(pB1.z, pB2.z);
-const snowZ = minZ - 0.8 - t*1000;
+const snowZ = minZ - 0.8 - t*2;
 drawList.push({type:"snowcap", z:snowZ, p1:pB1, p2:pB2});
-if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*1000; addTriWithCustomZ(pB2,pB1,pCenterBot,-0.75,false,centerZ); }
+if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*2; addTriWithCustomZ(pB2,pB1,pCenterBot,-0.75,false,centerZ); }
 }
 }
 const count=LIGHT_CONFIG.count;
@@ -934,7 +934,7 @@ const p=projectExact(wx,wy,wz,cx,groundY,cosA,sinA,scale);
 const col=pal[i%pal.length];
 const twinkleWave=0.72+0.28*Math.sin(timeSec*LIGHT_CONFIG.twinkle*2.4+i*1.9);
 lightsWorldCoords.push({wx,wy,wz});
-drawList.push({type:"light",z:p.z-1.5,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkle:twinkleWave});
+drawList.push({type:"light",z:p.z - 30,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkle:twinkleWave});
 }
 for(let i=0;i<lightsWorldCoords.length-1;i++){
 const p1W=lightsWorldCoords[i];
@@ -959,7 +959,7 @@ const sp1=subPtsW[sub];
 const sp2=subPtsW[sub+1];
 const pp1=projectExact(sp1.x, sp1.y, sp1.z, cx, groundY, cosA, sinA, scale);
 const pp2=projectExact(sp2.x, sp2.y, sp2.z, cx, groundY, cosA, sinA, scale);
-const avgZ=(pp1.z+pp2.z)*0.5;
+const avgZ=(pp1.z+pp2.z)*0.5 - 30;
 drawList.push({type:"wire",z:avgZ,x1:pp1.sx,y1:pp1.sy,x2:pp2.sx,y2:pp2.sy,zAvg:avgZ,baseRadius:baseRadius});
 }
 }
@@ -971,7 +971,8 @@ const dist=1.0+(i%2)*0.15;
 const r=Math.max(22,baseRadius*1.275*dist)+(g.scale||1)*4;
 const gx=Math.cos(angle)*r, gz=Math.sin(angle)*r;
 const pBase=projectExact(gx,0,gz,cx,groundY,cosA,sinA,scale);
-drawList.push({type:"gift",z:pBase.z,sx:pBase.sx,syBottom:pBase.sy,persp:pBase.persp,gift:g});
+const giftZ = pBase.z < 0 ? pBase.z - 50 : 5000;
+drawList.push({type:"gift",z:giftZ,sx:pBase.sx,syBottom:pBase.sy,persp:pBase.persp,gift:g});
 });
 drawList.sort((a,b)=>b.z-a.z);
 for(let i=0;i<drawList.length;i++){
