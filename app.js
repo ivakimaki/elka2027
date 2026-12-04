@@ -94,6 +94,8 @@ const state={
 sparks:45, starLevel:0, starColor:"ruby",
 unlockedPalettes:{champagne:true}, unlockedStarColors:{ruby:true},
 treeLevel:1, warmth:0,
+santaLastDate: localStorage.getItem("santa_last_date") || "",
+santaTotal: parseInt(localStorage.getItem("santa_total") || "0", 10) || 0,
 waterCdEnd:0, waterDay:"", waterCount:0,
 liveWaterDay:"", liveWaterCount:0,
 visitDay:"", visitCount:0, totalVisits:0,
@@ -152,6 +154,8 @@ if (!lwDay || lwDay === "") lwDay = null;
 return {
 sparks:state.sparks, starLevel:own?own.star:state.starLevel, starColor:own?own.starColor:state.starColor,
 unlockedPalettes:{...state.unlockedPalettes}, unlockedStarColors:{...state.unlockedStarColors},
+santaLastDate: state.santaLastDate || null,
+santaTotal: state.santaTotal || 0,
 palette:own?own.palette:LIGHT_CONFIG.palette, treeLevel:own?own.treeLevel:state.treeLevel, warmth:own?own.warmth:state.warmth, lightsCount:own?own.lights:LIGHT_CONFIG.count,
 waterDay:wDay, waterCount:state.waterCount,
 liveWaterDay:lwDay, liveWaterCount:state.liveWaterCount,
@@ -207,6 +211,8 @@ if(data.liveWaterCount!==undefined) state.liveWaterCount=Number(data.liveWaterCo
 if(data.dailyLastDate!==undefined) state.dailyLastDate=data.dailyLastDate||"";
 if(data.streakCount!==undefined) state.streakCount=Number(data.streakCount)||0;
 if(data.discountEnd!==undefined) state.discountEnd=parseTs(data.discountEnd);
+if(data.santaLastDate!==undefined) state.santaLastDate=data.santaLastDate||"";
+if(data.santaTotal!==undefined) state.santaTotal=Math.max(Number(data.santaTotal)||0, state.santaTotal||0);
 if(!isPatch){
 if(typeof data.visitDay==="string") state.visitDay=data.visitDay;
 if(typeof data.visitCount==="number") state.visitCount=data.visitCount;
@@ -322,6 +328,8 @@ syncUI();
 function loadSave(){ try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 (function(){
 const s=loadSave(); if(!s) return;
+if(typeof s.santaLastDate==='string' && s.santaLastDate) state.santaLastDate=s.santaLastDate;
+if(typeof s.santaTotal==='number') state.santaTotal=Math.max(s.santaTotal, state.santaTotal||0);
 if(typeof s.sparks==='number') state.sparks=s.sparks;
 if(typeof s.starLevel==='number') state.starLevel=Math.max(0,Math.min(5,s.starLevel));
 if(s.starColor && STAR_COLORS[s.starColor]) state.starColor=s.starColor;
