@@ -137,6 +137,8 @@ function rowToPatch(row){
   if(row.daily_last_date!==undefined) p.dailyLastDate=row.daily_last_date;
   if(row.streak_count!==undefined) p.streakCount=row.streak_count;
   if(row.discount_end!==undefined) p.discountEnd=row.discount_end;
+  if(row.santa_last_date!==undefined) p.santaLastDate=row.santa_last_date;
+  if(row.santa_total!==undefined) p.santaTotal=row.santa_total;
   return p;
 }
 
