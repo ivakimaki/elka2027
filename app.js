@@ -875,7 +875,7 @@ const tierMeta=[];
 for(let t=0;t<tiersCount;t++){
 const frac=t/tiersCount;
 const yBot=trunkH+t*stepH;
-const coneHeight=clamp(stepH*(1.18-gapPct),stepH*0.45,stepH*1.45);
+const coneHeight=clamp(stepH*(1.05-gapPct),stepH*0.4,stepH*1.35);
 const yTop=yBot+coneHeight;
 const rBot=baseRadius*(1-frac*0.86);
 const rTop=(t===tiersCount-1)?0:(rBot*0.22);
@@ -897,11 +897,9 @@ const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,
 addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
-const midZ = (pB1.z + pB2.z) * 0.5;
-if(midZ < 0){
-const rimZ = midZ - 0.2;
-drawList.push({type:"rimfrost", z:rimZ, p1:pB1, p2:pB2});
-}
+const minZ = Math.min(pB1.z, pB2.z);
+const snowZ = minZ - 0.8;
+drawList.push({type:"snowcap", z:snowZ, p1:pB1, p2:pB2});
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
 }
@@ -979,16 +977,20 @@ const pts=item.pts;
 ctx.beginPath(); ctx.moveTo(pts[0].sx,pts[0].sy);
 for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k].sx,pts[k].sy);
 ctx.closePath(); ctx.fillStyle="#3b2416"; ctx.fill();
-} else if(item.type==="rimfrost"){
+} else if(item.type==="snowcap"){
 ctx.save();
-ctx.globalAlpha=0.35;
-ctx.strokeStyle="rgba(220, 242, 255, 0.35)";
-ctx.lineWidth=Math.max(1.2, 1.5 * camZoom);
-ctx.lineCap="round";
+ctx.fillStyle="rgba(232, 246, 255, 0.78)";
+const mx=(item.p1.sx+item.p2.sx)*0.5;
+const my=(item.p1.sy+item.p2.sy)*0.5;
+const len=Math.hypot(item.p2.sx-item.p1.sx, item.p2.sy-item.p1.sy);
+const upOffset=Math.min(6, Math.max(2, len * 0.08 * camZoom));
+const downOffset=Math.min(4, Math.max(1, len * 0.05 * camZoom));
 ctx.beginPath();
 ctx.moveTo(item.p1.sx, item.p1.sy);
-ctx.lineTo(item.p2.sx, item.p2.sy);
-ctx.stroke();
+ctx.quadraticCurveTo(mx, my - upOffset, item.p2.sx, item.p2.sy);
+ctx.quadraticCurveTo(mx, my + downOffset, item.p1.sx, item.p1.sy);
+ctx.closePath();
+ctx.fill();
 ctx.restore();
 } else if(item.type==="wire"){
 const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
