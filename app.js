@@ -393,6 +393,30 @@ function closeAllSheets(){
 document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("open"));
 document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
 }
+
+let loaderTimer = null;
+function showLoader(opts){
+const overlay = document.getElementById("loaderOverlay");
+if(!overlay) return;
+if(opts && opts.compact) overlay.classList.add("compact");
+else overlay.classList.remove("compact");
+const titleEl = document.getElementById("loaderTitle");
+if(titleEl) titleEl.textContent = (opts && opts.title) || "Новогодняя Ёлка 2027";
+const subEl = document.getElementById("loaderSub");
+if(subEl) subEl.textContent = (opts && opts.sub) || "Вырасти свою красавицу и зажги огоньки с друзьями ✨";
+const statusEl = document.getElementById("loaderStatus");
+if(statusEl) statusEl.textContent = (opts && opts.status) || "Готовим лесную поляну...";
+overlay.classList.remove("hidden");
+if(loaderTimer) clearTimeout(loaderTimer);
+loaderTimer = setTimeout(()=>{
+ideLoader();
+}, 6000);
+}
+function hideLoader(){
+if(loaderTimer){ clearTimeout(loaderTimer); loaderTimer = null; }
+const overlay = document.getElementById("loaderOverlay");
+if(overlay) overlay.classList.add("hidden");
+}
 function toggleSheet(id){
 const el=document.getElementById(id);
 const wasOpen=el.classList.contains("open");
