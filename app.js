@@ -854,19 +854,57 @@ const sides=TREE_CONFIG.sides;
 const cosA=Math.cos(rotY), sinA=Math.sin(rotY);
 const distBaseY=groundY-0.15*camPanY-12+20*camZoom;
 ctx.fillStyle="#16253b";
-for(let i=0;i<14;i++){
-const tx=(i/13)*W*1.12-W*0.06;
-const th=(H/7)+(Math.sin(i*1.7)*H*0.025);
-const tw=W*0.11;
-ctx.beginPath(); ctx.moveTo(tx-tw*0.5,distBaseY); ctx.lineTo(tx,distBaseY-th); ctx.lineTo(tx+tw*0.5,distBaseY); ctx.fill();
+for(let i=0;i<18;i++){
+const hVar=0.06+0.04*Math.abs(Math.sin(i*12.9898));
+const wVar=0.08+0.03*Math.sin(i*45.123);
+const offsetVar=(Math.sin(i*7.1)-0.5)*W*0.06;
+const tx=(i/17)*W*1.2-W*0.1+offsetVar;
+const th=H*(hVar+0.04*Math.sin(i*2.1));
+const tw=W*wVar;
+const yb=distBaseY;
+ctx.beginPath();
+ctx.moveTo(tx-tw*0.5,yb);
+ctx.lineTo(tx-tw*0.35,yb-th*0.66);
+ctx.lineTo(tx-tw*0.22,yb-th*0.66);
+ctx.lineTo(tx-tw*0.22,yb-th*0.33);
+ctx.lineTo(tx-tw*0.12,yb-th*0.33);
+ctx.lineTo(tx-tw*0.12,yb-th);
+ctx.lineTo(tx,yb-th*1.05);
+ctx.lineTo(tx+tw*0.12,yb-th);
+ctx.lineTo(tx+tw*0.12,yb-th*0.33);
+ctx.lineTo(tx+tw*0.22,yb-th*0.33);
+ctx.lineTo(tx+tw*0.22,yb-th*0.66);
+ctx.lineTo(tx+tw*0.35,yb-th*0.66);
+ctx.lineTo(tx+tw*0.5,yb);
+ctx.closePath();
+ctx.fill();
 }
 const nearBaseY=groundY-0.35*camPanY-4+20*camZoom;
 ctx.fillStyle="#070e19";
-for(let i=0;i<12;i++){
-const tx=(i/11)*W*1.14-W*0.07;
-const th=(H*0.10)+(Math.sin(i*2.2+0.8)*H*0.02);
-const tw=W*0.13;
-ctx.beginPath(); ctx.moveTo(tx-tw*0.5,nearBaseY); ctx.lineTo(tx,nearBaseY-th); ctx.lineTo(tx+tw*0.5,nearBaseY); ctx.fill();
+for(let i=0;i<16;i++){
+const hVar=0.09+0.05*Math.abs(Math.sin(i*23.123));
+const wVar=0.10+0.04*Math.sin(i*12.45);
+const offsetVar=(Math.sin(i*5.3)-0.5)*W*0.07;
+const tx=(i/15)*W*1.24-W*0.12+offsetVar;
+const th=H*(hVar+0.04*Math.sin(i*3.2));
+const tw=W*wVar;
+const yb=nearBaseY;
+ctx.beginPath();
+ctx.moveTo(tx-tw*0.5,yb);
+ctx.lineTo(tx-tw*0.35,yb-th*0.66);
+ctx.lineTo(tx-tw*0.22,yb-th*0.66);
+ctx.lineTo(tx-tw*0.22,yb-th*0.33);
+ctx.lineTo(tx-tw*0.12,yb-th*0.33);
+ctx.lineTo(tx-tw*0.12,yb-th);
+ctx.lineTo(tx,yb-th*1.05);
+ctx.lineTo(tx+tw*0.12,yb-th);
+ctx.lineTo(tx+tw*0.12,yb-th*0.33);
+ctx.lineTo(tx+tw*0.22,yb-th*0.33);
+ctx.lineTo(tx+tw*0.22,yb-th*0.66);
+ctx.lineTo(tx+tw*0.35,yb-th*0.66);
+ctx.lineTo(tx+tw*0.5,yb);
+ctx.closePath();
+ctx.fill();
 }
 ctx.fillStyle="#0e1a2e";
 ctx.beginPath(); ctx.ellipse(cx,groundY+34*camZoom,W*0.9*camZoom,52*camZoom,0,0,Math.PI*2); ctx.fill();
