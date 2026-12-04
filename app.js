@@ -298,6 +298,7 @@ const d=e.detail||{};
 if(d.publicTree && d.source==="start_param" && !state.isGuest) openFriendTree(d.publicTree);
 });
 window.addEventListener("elka:backend-ready",()=>{
+hideLoader();
 if(!state.isGuest) state.sceneReady=true;
 else state.sceneReady=true;
 const topBar = document.querySelector(".top-bar");
@@ -310,6 +311,7 @@ const sheetFriends = document.getElementById("sheetFriends");
 if(sheetFriends && sheetFriends.classList.contains("open")) renderFriendsCarousel();
 });
 window.addEventListener("elka:backend-offline",()=>{
+hideLoader();
 state.sceneReady=true;
 const topBar = document.querySelector(".top-bar");
 const ownerHud = document.getElementById("ownerHud");
@@ -1866,6 +1868,13 @@ syncUI();
 refreshGiftPrices();
 maybeStartFireworks();
 initSanta();
+if(typeof USE_BACKEND==="undefined" || !USE_BACKEND) {
+  hideLoader();
+} else {
+  setTimeout(() => {
+    hideLoader();
+  }, 6000);
+}
 
 let lastTime=performance.now();
 function loop(now){
