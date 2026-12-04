@@ -830,7 +830,11 @@ skyGrad.addColorStop(0,"#050914"); skyGrad.addColorStop(0.65,"#0b1528"); skyGrad
 ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,H);
 for(let i=0;i<starsBg.length;i++){ const s=starsBg[i]; const a=0.25+0.45*Math.sin(timeSec*1.4+s.p); ctx.fillStyle=`rgba(225,238,255,${a.toFixed(2)})`; ctx.fillRect(s.x,s.y,s.r,s.r); }
 const moonScale=clamp(0.85+0.15*camZoom,0.7,2.0);
-const moonX=W*0.5+(W*0.24)*moonScale, moonY=H*0.5+(-H*0.24)*moonScale-0.08*camPanY;
+const horizonLineY = (H * 0.72 + camPanY) - 10 * camZoom;
+const moonCenterMaxY = horizonLineY - H * 0.02 * moonScale * 4.2;
+const moonX=W*0.5+(W*0.24)*moonScale;
+const rawMoonY=H*0.5+(-H*0.24)*moonScale-0.08*camPanY;
+const moonY=Math.min(rawMoonY, moonCenterMaxY);
 const moonR=H*0.02*moonScale, haloR=moonR*4.2;
 const haloSprite=getGlowSprite("180, 215, 255");
 ctx.save(); ctx.globalAlpha=0.5; ctx.globalCompositeOperation="lighter";
@@ -852,7 +856,9 @@ const gapPct=lerp(TREE_CONFIG.gapSmall,TREE_CONFIG.gapLarge,tGrowth)/100;
 const droopVal=lerp(TREE_CONFIG.droopSmall,TREE_CONFIG.droopLarge,tGrowth)/100;
 const sides=TREE_CONFIG.sides;
 const cosA=Math.cos(rotY), sinA=Math.sin(rotY);
-const distBaseY=groundY-0.15*camPanY-12+20*camZoom;
+const rawDistBaseY=groundY-0.15*camPanY-12+20*camZoom;
+const forestBaseLimitY=horizonLineY-6*camZoom;
+const distBaseY=Math.min(rawDistBaseY, forestBaseLimitY);
 ctx.fillStyle="#16253b";
 for(let i=0;i<18;i++){
 const hVar=0.06+0.04*Math.abs(Math.sin(i*12.9898));
@@ -879,7 +885,8 @@ ctx.lineTo(tx+tw*0.5,yb);
 ctx.closePath();
 ctx.fill();
 }
-const nearBaseY=groundY-0.35*camPanY-4+20*camZoom;
+const rawNearBaseY=groundY-0.35*camPanY-4+20*camZoom;
+const nearBaseY=Math.min(rawNearBaseY, forestBaseLimitY);
 ctx.fillStyle="#070e19";
 for(let i=0;i<16;i++){
 const hVar=0.09+0.05*Math.abs(Math.sin(i*23.123));
@@ -908,6 +915,8 @@ ctx.fill();
 }
 ctx.fillStyle="#0e1a2e";
 ctx.beginPath(); ctx.ellipse(cx,groundY+34*camZoom,W*0.9*camZoom,52*camZoom,0,0,Math.PI*2); ctx.fill();
+ctx.fillStyle="#0e1a2e";
+ctx.fillRect(0, horizonLineY, W, Math.max(0, H - horizonLineY));
 if(!state.sceneReady){
 const pulse=0.65+0.35*Math.sin(timeSec*3.2);
 const orbY=groundY-26*camZoom+Math.sin(timeSec*2.0)*4*camZoom;
