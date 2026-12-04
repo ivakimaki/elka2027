@@ -517,6 +517,11 @@ prevPinchDist=dist;
 }
 });
 function handlePointerEnd(e){
+if(activePointers.size === 1) {
+  if (!movedInTouch || (performance.now() - lastMoveTime > 90)) {
+    spinVel = 0;
+  }
+}
 if(downPos && activePointers.size===1){
 const moveDist=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);
 if(moveDist<10){
