@@ -1446,18 +1446,21 @@ saveVisitedTrees(trees);
 function openFriendFromCarousel(t, openGifts){
 if(isBackendReady() && /^\d+$/.test(String(t.owner))){
 state.sceneReady=false;
+showLoader({ compact: true, title: "Ёлка друга: " + (t.name || "Друг"), sub: "Зажигаем твой тёплый огонёк на ветке ✨", status: "Загружаем ёлку..." });
 setGuestMode(true,{preserveSheets:!!openGifts});
 window.ElkaBackend.visit(String(t.owner),{source:"carousel",openGifts:!!openGifts}).then(data=>{
 const pt=data && data.publicTree ? data.publicTree : null;
-if(pt){ openFriendTree(pt,{preserveSheets:!!openGifts}); state.sceneReady=true; }
+if(pt){ openFriendTree(pt,{preserveSheets:!!openGifts}); state.sceneReady=true; hideLoader(); }
 else {
 window.ElkaBackend.getPublicTree(String(t.owner)).then(pt2=>{
 if(pt2){ openFriendTree(pt2,{preserveSheets:!!openGifts}); }
 else { openFriendTree(t,{preserveSheets:!!openGifts}); }
 state.sceneReady=true;
+hideLoader();
 }).catch(()=>{
 openFriendTree(t,{preserveSheets:!!openGifts});
 state.sceneReady=true;
+hideLoader();
 });
 }
 }).catch(()=>{
@@ -1465,9 +1468,11 @@ window.ElkaBackend.getPublicTree(String(t.owner)).then(pt=>{
 if(pt) openFriendTree(pt,{preserveSheets:!!openGifts});
 else openFriendTree(t,{preserveSheets:!!openGifts});
 state.sceneReady=true;
+hideLoader();
 }).catch(()=>{
 openFriendTree(t,{preserveSheets:!!openGifts});
 state.sceneReady=true;
+hideLoader();
 });
 });
 return;
