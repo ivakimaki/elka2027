@@ -890,7 +890,7 @@ const twist=t*0.35;
 const edgeDrop=rBotBase*droopVal*(1-frac*0.65);
 tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot:rBotBase,twist});
 for(let s=0;s<sides;s++){
-const segFactor=(s%2===0)?1.08:0.88;
+const segFactor=(s%2===0)?1.03:0.96;
 const rBot=rBotBase*segFactor;
 const a1=(s/sides)*Math.PI*2+twist;
 const a2=((s+1)/sides)*Math.PI*2+twist;
@@ -909,10 +909,13 @@ faceZ=avgZ1;
 const avgZ2=(pB1.z+pT2.z+pT1.z)/3 - t*2;
 addTriWithCustomZ(pB1,pT2,pT1,light-0.12,true,avgZ2);
 }
+const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale);
+const coreZ=-t*2+2;
+addTriWithCustomZ(pB1,pB2,pCenterBot,-1.2,false,coreZ);
 const minZ = Math.min(pB1.z, pB2.z);
 const snowZ = minZ - 0.8 - t*2;
 drawList.push({type:"snowcap", z:snowZ, p1:pB1, p2:pB2});
-if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*2; addTriWithCustomZ(pB2,pB1,pCenterBot,-1.1,false,centerZ); }
+if(gapPct>0.05){ const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*2; addTriWithCustomZ(pB2,pB1,pCenterBot,-1.1,false,centerZ); }
 }
 }
 const count=LIGHT_CONFIG.count;
@@ -937,7 +940,7 @@ const p=projectExact(wx,wy,wz,cx,groundY,cosA,sinA,scale);
 const col=pal[i%pal.length];
 const twinkleWave=0.72+0.28*Math.sin(timeSec*LIGHT_CONFIG.twinkle*2.4+i*1.9);
 lightsWorldCoords.push({wx,wy,wz});
-drawList.push({type:"light",z:p.z - 30,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkle:twinkleWave});
+drawList.push({type:"light",z:p.z - 1.5,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkle:twinkleWave});
 }
 for(let i=0;i<lightsWorldCoords.length-1;i++){
 const p1W=lightsWorldCoords[i];
@@ -962,7 +965,7 @@ const sp1=subPtsW[sub];
 const sp2=subPtsW[sub+1];
 const pp1=projectExact(sp1.x, sp1.y, sp1.z, cx, groundY, cosA, sinA, scale);
 const pp2=projectExact(sp2.x, sp2.y, sp2.z, cx, groundY, cosA, sinA, scale);
-const avgZ=(pp1.z+pp2.z)*0.5 - 30;
+const avgZ=(pp1.z+pp2.z)*0.5;
 drawList.push({type:"wire",z:avgZ,x1:pp1.sx,y1:pp1.sy,x2:pp2.sx,y2:pp2.sy,zAvg:avgZ,baseRadius:baseRadius});
 }
 }
