@@ -857,6 +857,7 @@ ctx.beginPath(); ctx.ellipse(cx, groundY + 2, trunkR * 2 * scale, trunkR * scale
 const drawList=[];
 const hue=TREE_CONFIG.hue, baseL=TREE_CONFIG.lightness, contr=TREE_CONFIG.contrast;
 const frostAlpha=(TREE_CONFIG.frost/100)*0.45;
+const rimfrostAlpha = (TREE_CONFIG.frost/100)*0.35;
 const litBoost=LIGHT_CONFIG.treeLit*Math.min(1,LIGHT_CONFIG.count/45)*4.5;
 function addTri(p1,p2,p3,shade,allowFrost){
 const avgZ=(p1.z+p2.z+p3.z)/3;
@@ -897,14 +898,9 @@ addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
 addTri(pB1,pT2,pT1,light-0.12,true);
 }
 const midZ = (pB1.z + pB2.z) * 0.5;
-if(midZ < 0 && Math.abs(midZ) >= rBot * 0.35){
-const snowFrac = 0.14;
-const yOuter = yBot - edgeDrop;
-const yInner = Math.min(yTop, yOuter + snowFrac * (yTop - yOuter));
-const rInner = rBot + snowFrac * (rTop - rBot);
-const pMid1 = projectExact(Math.cos(a1) * rInner, yInner, Math.sin(a1) * rInner, cx, groundY, cosA, sinA, scale);
-const pMid2 = projectExact(Math.cos(a2) * rInner, yInner, Math.sin(a2) * rInner, cx, groundY, cosA, sinA, scale);
-drawList.push({type:"snowcap",z:faceZ - (rBot * 0.08 + 1.5),pts:[pB1,pB2,pMid2,pMid1]});
+if(midZ < 0){
+const rimZ = midZ - 0.2;
+drawList.push({type:"rimfrost", z:rimZ, p1:pB1, p2:pB2});
 }
 if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
 }
@@ -983,18 +979,16 @@ const pts=item.pts;
 ctx.beginPath(); ctx.moveTo(pts[0].sx,pts[0].sy);
 for(let k=1;k<pts.length;k++) ctx.lineTo(pts[k].sx,pts[k].sy);
 ctx.closePath(); ctx.fillStyle="#3b2416"; ctx.fill();
-} else if(item.type==="snowcap"){
-const pts=item.pts;
+} else if(item.type==="rimfrost"){
 ctx.save();
-ctx.globalAlpha=0.8;
-ctx.fillStyle="rgba(225,242,255,0.85)";
+ctx.globalAlpha=0.35;
+ctx.strokeStyle="rgba(220, 242, 255, 0.35)";
+ctx.lineWidth=Math.max(1.2, 1.5 * camZoom);
+ctx.lineCap="round";
 ctx.beginPath();
-ctx.moveTo(pts[0].sx,pts[0].sy);
-ctx.lineTo(pts[1].sx,pts[1].sy);
-ctx.lineTo(pts[2].sx,pts[2].sy);
-ctx.lineTo(pts[3].sx,pts[3].sy);
-ctx.closePath();
-ctx.fill();
+ctx.moveTo(item.p1.sx, item.p1.sy);
+ctx.lineTo(item.p2.sx, item.p2.sy);
+ctx.stroke();
 ctx.restore();
 } else if(item.type==="wire"){
 const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
