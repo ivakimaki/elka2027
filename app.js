@@ -989,7 +989,10 @@ const count=LIGHT_CONFIG.count;
 const lowestRimY=tierMeta.length>0?tierMeta[0].yRim:trunkH;
 const apexY=tierMeta.length>0?tierMeta[tierMeta.length-1].yTop:totalH;
 const bottomMargin=crownH*LIGHT_CONFIG.bottomStart;
-const spiralTurns=clamp(count/6,2.5,14);
+const turnsDesired=clamp(count/6.618,2.5,16);
+let spiralN=Math.max(Math.floor(count/turnsDesired), Math.ceil(count/16-0.618));
+let spiralTurns=count/(spiralN+0.618);
+if(spiralTurns<2.5) spiralTurns=2.5;
 const lightsWorldCoords=[];
 for(let i=0;i<count;i++){
 const u=count===1?0.35:(i/(count-1));
