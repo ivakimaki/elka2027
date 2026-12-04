@@ -16,7 +16,7 @@ const TREE_LEVELS=[
 {level:11,name:"Ёлка-2027",heightCm:250,need:Infinity}
 ];
 const MILESTONE_LEVELS=[4,7,9,11];
-const TREE_CONFIG={model:"skirt_pyramid",growthCm:45,tiersSmall:2,tiersLarge:11,gapSmall:10,gapLarge:18,sides:9,widthSmall:19,widthLarge:41,trunkHSmall:24,trunkHLarge:16,trunkRadius:30,droopSmall:-25,droopLarge:35,hue:135,lightness:12,contrast:28,frost:45};
+const TREE_CONFIG={model:"skirt_pyramid",growthCm:45,tiersSmall:2,tiersLarge:11,gapSmall:10,gapLarge:18,sides:7,widthSmall:19,widthLarge:41,trunkHSmall:24,trunkHLarge:16,trunkRadius:30,droopSmall:-25,droopLarge:35,hue:135,lightness:12,contrast:28,frost:45};
 const LIGHT_CONFIG={shape:"icicle",palette:"champagne",layout:"spiral",count:4,turns:9,bottomStart:0,size:0.5,glowR:21,glowA:0.3,offset:0.93,twinkle:1.3,treeLit:0.3};
 const PALETTES={
 champagne:{name:"Шампань",cost:0,altStars:0,colors:[{core:"#fffdf8",mid:"#f9e3b4",glow:"247, 217, 156"},{core:"#fffaf0",mid:"#f2d08f",glow:"242, 208, 143"}]},
@@ -890,32 +890,22 @@ const twist=t*0.35;
 const edgeDrop=rBotBase*droopVal*(1-frac*0.65);
 tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot:rBotBase,twist});
 for(let s=0;s<sides;s++){
-const segFactor=(s%2===0)?1.03:0.96;
-const rBot=rBotBase*segFactor;
+const rBot=rBotBase;
 const a1=(s/sides)*Math.PI*2+twist;
 const a2=((s+1)/sides)*Math.PI*2+twist;
 const aMid=(a1+a2)*0.5;
 const pB1=projectExact(Math.cos(a1)*rBot,yBot-edgeDrop,Math.sin(a1)*rBot,cx,groundY,cosA,sinA,scale);
 const pB2=projectExact(Math.cos(a2)*rBot,yBot-edgeDrop,Math.sin(a2)*rBot,cx,groundY,cosA,sinA,scale);
 const light=Math.sin(aMid+rotY-0.85);
-let faceZ=0;
-if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); const avgZ=(pB1.z+pB2.z+pApex.z)/3 - t*2; addTriWithCustomZ(pB1,pB2,pApex,light,true,avgZ); faceZ=avgZ; }
+if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); const avgZ=(pB1.z+pB2.z+pApex.z)/3 - t*2; addTriWithCustomZ(pB1,pB2,pApex,light,true,avgZ); }
 else {
 const pT1=projectExact(Math.cos(a1)*rTop,yTop,Math.sin(a1)*rTop,cx,groundY,cosA,sinA,scale);
 const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,sinA,scale);
 const avgZ1=(pB1.z+pB2.z+pT2.z)/3 - t*2;
 addTriWithCustomZ(pB1,pB2,pT2,light+0.1,true,avgZ1);
-faceZ=avgZ1;
 const avgZ2=(pB1.z+pT2.z+pT1.z)/3 - t*2;
 addTriWithCustomZ(pB1,pT2,pT1,light-0.12,true,avgZ2);
 }
-const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale);
-const coreZ=-t*2+2;
-addTriWithCustomZ(pB1,pB2,pCenterBot,-1.2,false,coreZ);
-const minZ = Math.min(pB1.z, pB2.z);
-const snowZ = minZ - 0.8 - t*2;
-drawList.push({type:"snowcap", z:snowZ, p1:pB1, p2:pB2});
-if(gapPct>0.05){ const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*2; addTriWithCustomZ(pB2,pB1,pCenterBot,-1.1,false,centerZ); }
 }
 }
 const count=LIGHT_CONFIG.count;
@@ -945,29 +935,10 @@ drawList.push({type:"light",z:p.z - 1.5,sx:p.sx,sy:p.sy,persp:p.persp,col,twinkl
 for(let i=0;i<lightsWorldCoords.length-1;i++){
 const p1W=lightsWorldCoords[i];
 const p2W=lightsWorldCoords[i+1];
-const distHoriz=Math.hypot(p2W.wx-p1W.wx, p2W.wz-p1W.wz);
-const maxDrop=Math.min(distHoriz*0.06, 3.0);
-const subPtsW=[];
-for(let sub=0; sub<=3; sub++){
-const sf=sub/3;
-const sAngle=lerp(i/(count-1)*spiralTurns*Math.PI*2, (i+1)/(count-1)*spiralTurns*Math.PI*2, sf);
-const sY=lerp(p1W.wy, p2W.wy, sf);
-const shNorm=clamp((sY-lowestRimY)/Math.max(1,apexY-lowestRimY),0,1);
-const sConeR=baseRadius*(1-shNorm*0.86);
-const sR=Math.max(3,sConeR)*LIGHT_CONFIG.offset;
-const sX=Math.cos(sAngle)*sR;
-const sZ=Math.sin(sAngle)*sR;
-const parabolaDrop=maxDrop * 4 * sf * (1 - sf);
-subPtsW.push({x:sX, y:sY-parabolaDrop, z:sZ});
-}
-for(let sub=0; sub<3; sub++){
-const sp1=subPtsW[sub];
-const sp2=subPtsW[sub+1];
-const pp1=projectExact(sp1.x, sp1.y, sp1.z, cx, groundY, cosA, sinA, scale);
-const pp2=projectExact(sp2.x, sp2.y, sp2.z, cx, groundY, cosA, sinA, scale);
+const pp1=projectExact(p1W.wx, p1W.wy, p1W.wz, cx, groundY, cosA, sinA, scale);
+const pp2=projectExact(p2W.wx, p2W.wy, p2W.wz, cx, groundY, cosA, sinA, scale);
 const avgZ=(pp1.z+pp2.z)*0.5;
 drawList.push({type:"wire",z:avgZ,x1:pp1.sx,y1:pp1.sy,x2:pp2.sx,y2:pp2.sy,zAvg:avgZ,baseRadius:baseRadius});
-}
 }
 screenGiftHitboxes=[];
 const N=state.groundGifts.length;
@@ -1011,7 +982,6 @@ ctx.restore();
 } else if(item.type==="wire"){
 const depthNorm=item.zAvg/Math.max(20,item.baseRadius);
 const depthFade=depthNorm>0.15?Math.max(0.25,1-(depthNorm-0.15)*0.8):1.0;
-ctx.save();
 ctx.globalAlpha=Math.min(1, depthFade * 0.33);
 ctx.strokeStyle="#3a423a";
 ctx.lineWidth=Math.max(0.4, 0.7 * camZoom);
@@ -1019,7 +989,7 @@ ctx.beginPath();
 ctx.moveTo(item.x1, item.y1);
 ctx.lineTo(item.x2, item.y2);
 ctx.stroke();
-ctx.restore();
+ctx.globalAlpha=1;
 } else if(item.type==="light"){
 const depthNorm=item.z/Math.max(20,baseRadius);
 const depthFade=depthNorm>0.15?Math.max(0.28,1-(depthNorm-0.15)*0.75):1.0;
