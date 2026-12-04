@@ -460,6 +460,7 @@ document.getElementById("confirmOk").addEventListener("click",()=>{ const cb=con
 document.getElementById("confirmCancel").addEventListener("click",()=>{ const cb=confirmCancelCb; hideConfirm(); if(cb) cb(); });
 
 let rotY=0.35, autoSpin=0.25, camZoom=1.0, camPanY=0;
+const BASE_SPIN = 0.25, MAX_SPIN = 18.0; let spinVel = BASE_SPIN, spinDir = 1, lastMoveTime = 0, touchDownTime = 0, movedInTouch = false;
 const activePointers=new Map();
 let prevPinchDist=null, prevSingleX=null, prevSingleY=null, downPos=null;
 let screenGiftHitboxes=[];
@@ -1896,7 +1897,7 @@ let lastTime=performance.now();
 function loop(now){
 const dt=Math.min(0.05,(now-lastTime)/1000);
 lastTime=now;
-if(activePointers.size===0) rotY+=autoSpin*dt;
+if(activePointers.size===0){ rotY += spinVel * dt; const targetSpin = BASE_SPIN * spinDir; spinVel += (targetSpin - spinVel) * Math.min(1, dt * 1.15); } else if(!movedInTouch && performance.now() - touchDownTime > 70) { spinVel *= Math.max(0, 1 - dt * 12); }
 renderScene(now/1000,dt);
 requestAnimationFrame(loop);
 }
