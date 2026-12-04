@@ -1260,7 +1260,7 @@ const giftSize=clamp(Math.round(16*g.scale*sc),20,160);
 const eff0=giftEffectivePrice(g);
 showConfirm({
 title:`🎁 ${g.label}`,
-desc:"Подарок встанет под ёлку друга и простоит весь сезон. Имя дарителя увидит только хозяина.",
+desc:"Подарок встанет под ёлку друга и простоит весь сезон. Имя дарителя увидит только хозяин.",
 price:"", okText:"Подарить",
 gift:{kind:g.kind,size:giftSize}, showInput:true,
 onOk:async()=>{
