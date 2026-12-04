@@ -861,11 +861,14 @@ const rimfrostAlpha = (TREE_CONFIG.frost/100)*0.35;
 const litBoost=LIGHT_CONFIG.treeLit*Math.min(1,LIGHT_CONFIG.count/45)*4.5;
 function addTri(p1,p2,p3,shade,allowFrost){
 const avgZ=(p1.z+p2.z+p3.z)/3;
-const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0),6,58);
+const zShade = avgZ > 0 ? avgZ * 0.12 : 0;
+const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0) - zShade,6,58);
 drawList.push({ type:"poly", z:avgZ, pts:[p1,p2,p3], fill:`hsl(${hue},48%,${l.toFixed(1)}%)`, stroke:(allowFrost && frostAlpha>0.02)?`rgba(210,240,255,${(frostAlpha*(shade>0?0.9:0.3)).toFixed(2)})`:null });
 }
 function addTriWithCustomZ(p1,p2,p3,shade,allowFrost,customZ){
-const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0),6,58);
+const avgZ=(p1.z+p2.z+p3.z)/3;
+const zShade = avgZ > 0 ? avgZ * 0.12 : 0;
+const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0) - zShade,6,58);
 drawList.push({ type:"poly", z:customZ, pts:[p1,p2,p3], fill:`hsl(${hue},48%,${l.toFixed(1)}%)`, stroke:(allowFrost && frostAlpha>0.02)?`rgba(210,240,255,${(frostAlpha*(shade>0?0.9:0.3)).toFixed(2)})`:null });
 }
 const trunkTopY=trunkH+crownH*0.78;
@@ -873,7 +876,7 @@ const pBotL=projectExact(-trunkR,0,0,cx,groundY,1,0,scale);
 const pBotR=projectExact(trunkR,0,0,cx,groundY,1,0,scale);
 const pTopL=projectExact(-trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
 const pTopR=projectExact(trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
-drawList.push({type:"trunk",z:10000,pts:[pBotL,pBotR,pTopR,pTopL]});
+drawList.push({type:"trunk",z:5000,pts:[pBotL,pBotR,pTopR,pTopL]});
 const stepH=crownH/tiersCount;
 const tierMeta=[];
 for(let t=0;t<tiersCount;t++){
@@ -971,7 +974,7 @@ const dist=1.0+(i%2)*0.15;
 const r=Math.max(22,baseRadius*1.275*dist)+(g.scale||1)*4;
 const gx=Math.cos(angle)*r, gz=Math.sin(angle)*r;
 const pBase=projectExact(gx,0,gz,cx,groundY,cosA,sinA,scale);
-const giftZ = pBase.z < 0 ? pBase.z - 50 : 5000;
+const giftZ = pBase.z < 0 ? pBase.z - 50 : 10000;
 drawList.push({type:"gift",z:giftZ,sx:pBase.sx,syBottom:pBase.sy,persp:pBase.persp,gift:g});
 });
 drawList.sort((a,b)=>b.z-a.z);
