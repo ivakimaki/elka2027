@@ -830,7 +830,7 @@ skyGrad.addColorStop(0,"#050914"); skyGrad.addColorStop(0.65,"#0b1528"); skyGrad
 ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,H);
 for(let i=0;i<starsBg.length;i++){ const s=starsBg[i]; const a=0.25+0.45*Math.sin(timeSec*1.4+s.p); ctx.fillStyle=`rgba(225,238,255,${a.toFixed(2)})`; ctx.fillRect(s.x,s.y,s.r,s.r); }
 const moonScale=clamp(0.85+0.15*camZoom,0.7,2.0);
-const horizonLineY = (H * 0.72 + camPanY*0.80) - 10 * camZoom;
+const horizonLineY = (H * 0.72 + camPanY*0.80) - H*0.11*camZoom;
 const moonX=W*0.74;
 const moonY=H*0.26 + camPanY*0.22;
 const moonR=H*0.02*moonScale, haloR=moonR*4.2;
