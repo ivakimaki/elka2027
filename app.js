@@ -16,8 +16,8 @@ const TREE_LEVELS=[
 {level:11,name:"Ёлка-2027",heightCm:250,need:Infinity}
 ];
 const MILESTONE_LEVELS=[4,7,9,11];
-const TREE_CONFIG={model:"skirt_pyramid",growthCm:45,tiersSmall:2,tiersLarge:11,gapSmall:10,gapLarge:35,sides:6,widthSmall:19,widthLarge:41,trunkHSmall:24,trunkHLarge:16,trunkRadius:30,droopSmall:-25,droopLarge:35,hue:135,lightness:12,contrast:28,frost:45};
-const LIGHT_CONFIG={shape:"icicle",palette:"champagne",layout:"spiral",count:4,turns:9,bottomStart:0,size:0.5,glowR:21,glowA:0.3,offset:1.03,twinkle:1.3,treeLit:0.3};
+const TREE_CONFIG={model:"skirt_pyramid",growthCm:45,tiersSmall:2,tiersLarge:11,gapSmall:10,gapLarge:18,sides:9,widthSmall:19,widthLarge:41,trunkHSmall:24,trunkHLarge:16,trunkRadius:30,droopSmall:-25,droopLarge:35,hue:135,lightness:12,contrast:28,frost:45};
+const LIGHT_CONFIG={shape:"icicle",palette:"champagne",layout:"spiral",count:4,turns:9,bottomStart:0,size:0.5,glowR:21,glowA:0.3,offset:0.93,twinkle:1.3,treeLit:0.3};
 const PALETTES={
 champagne:{name:"Шампань",cost:0,altStars:0,colors:[{core:"#fffdf8",mid:"#f9e3b4",glow:"247, 217, 156"},{core:"#fffaf0",mid:"#f2d08f",glow:"242, 208, 143"}]},
 warm_gold:{name:"Золото",cost:60,altStars:10,colors:[{core:"#fff9e6",mid:"#ffd166",glow:"255, 200, 80"},{core:"#fff5d6",mid:"#f4b942",glow:"244, 185, 66"}]},
@@ -864,12 +864,16 @@ const avgZ=(p1.z+p2.z+p3.z)/3;
 const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0),6,58);
 drawList.push({ type:"poly", z:avgZ, pts:[p1,p2,p3], fill:`hsl(${hue},48%,${l.toFixed(1)}%)`, stroke:(allowFrost && frostAlpha>0.02)?`rgba(210,240,255,${(frostAlpha*(shade>0?0.9:0.3)).toFixed(2)})`:null });
 }
+function addTriWithCustomZ(p1,p2,p3,shade,allowFrost,customZ){
+const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0),6,58);
+drawList.push({ type:"poly", z:customZ, pts:[p1,p2,p3], fill:`hsl(${hue},48%,${l.toFixed(1)}%)`, stroke:(allowFrost && frostAlpha>0.02)?`rgba(210,240,255,${(frostAlpha*(shade>0?0.9:0.3)).toFixed(2)})`:null });
+}
 const trunkTopY=trunkH+crownH*0.78;
 const pBotL=projectExact(-trunkR,0,0,cx,groundY,1,0,scale);
 const pBotR=projectExact(trunkR,0,0,cx,groundY,1,0,scale);
 const pTopL=projectExact(-trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
 const pTopR=projectExact(trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
-drawList.push({type:"trunk",z:0,pts:[pBotL,pBotR,pTopR,pTopL]});
+drawList.push({type:"trunk",z:-99999,pts:[pBotL,pBotR,pTopR,pTopL]});
 const stepH=crownH/tiersCount;
 const tierMeta=[];
 for(let t=0;t<tiersCount;t++){
@@ -877,12 +881,14 @@ const frac=t/tiersCount;
 const yBot=trunkH+t*stepH;
 const coneHeight=clamp(stepH*(1.05-gapPct),stepH*0.4,stepH*1.35);
 const yTop=yBot+coneHeight;
-const rBot=baseRadius*(1-frac*0.86);
-const rTop=(t===tiersCount-1)?0:(rBot*0.22);
+const rBotBase=baseRadius*(1-frac*0.86);
+const rTop=(t===tiersCount-1)?0:(rBotBase*0.22);
 const twist=t*0.35;
-const edgeDrop=rBot*droopVal*(1-frac*0.65);
-tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot,twist});
+const edgeDrop=rBotBase*droopVal*(1-frac*0.65);
+tierMeta.push({yBot,yTop,yRim:yBot-edgeDrop,rBot:rBotBase,twist});
 for(let s=0;s<sides;s++){
+const segFactor=(s%2===0)?1.08:0.88;
+const rBot=rBotBase*segFactor;
 const a1=(s/sides)*Math.PI*2+twist;
 const a2=((s+1)/sides)*Math.PI*2+twist;
 const aMid=(a1+a2)*0.5;
@@ -890,17 +896,20 @@ const pB1=projectExact(Math.cos(a1)*rBot,yBot-edgeDrop,Math.sin(a1)*rBot,cx,grou
 const pB2=projectExact(Math.cos(a2)*rBot,yBot-edgeDrop,Math.sin(a2)*rBot,cx,groundY,cosA,sinA,scale);
 const light=Math.sin(aMid+rotY+0.55);
 let faceZ=0;
-if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); addTri(pB1,pB2,pApex,light,true); faceZ=(pB1.z+pB2.z+pApex.z)/3; }
+if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); const avgZ=(pB1.z+pB2.z+pApex.z)/3 - t*1000; addTriWithCustomZ(pB1,pB2,pApex,light,true,avgZ); faceZ=avgZ; }
 else {
 const pT1=projectExact(Math.cos(a1)*rTop,yTop,Math.sin(a1)*rTop,cx,groundY,cosA,sinA,scale);
 const pT2=projectExact(Math.cos(a2)*rTop,yTop,Math.sin(a2)*rTop,cx,groundY,cosA,sinA,scale);
-addTri(pB1,pB2,pT2,light+0.1,true); faceZ=(pB1.z+pB2.z+pT2.z)/3;
-addTri(pB1,pT2,pT1,light-0.12,true);
+const avgZ1=(pB1.z+pB2.z+pT2.z)/3 - t*1000;
+addTriWithCustomZ(pB1,pB2,pT2,light+0.1,true,avgZ1);
+faceZ=avgZ1;
+const avgZ2=(pB1.z+pT2.z+pT1.z)/3 - t*1000;
+addTriWithCustomZ(pB1,pT2,pT1,light-0.12,true,avgZ2);
 }
 const minZ = Math.min(pB1.z, pB2.z);
-const snowZ = minZ - 0.8;
+const snowZ = minZ - 0.8 - t*1000;
 drawList.push({type:"snowcap", z:snowZ, p1:pB1, p2:pB2});
-if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); addTri(pB2,pB1,pCenterBot,-0.75,false); }
+if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*1000; addTriWithCustomZ(pB2,pB1,pCenterBot,-0.75,false,centerZ); }
 }
 }
 const count=LIGHT_CONFIG.count;
