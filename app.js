@@ -876,7 +876,7 @@ const pBotL=projectExact(-trunkR,0,0,cx,groundY,1,0,scale);
 const pBotR=projectExact(trunkR,0,0,cx,groundY,1,0,scale);
 const pTopL=projectExact(-trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
 const pTopR=projectExact(trunkR*0.45,trunkTopY,0,cx,groundY,1,0,scale);
-drawList.push({type:"trunk",z:5000,pts:[pBotL,pBotR,pTopR,pTopL]});
+drawList.push({type:"trunk",z:0,pts:[pBotL,pBotR,pTopR,pTopL]});
 const stepH=crownH/tiersCount;
 const tierMeta=[];
 for(let t=0;t<tiersCount;t++){
@@ -906,6 +906,14 @@ addTriWithCustomZ(pB1,pB2,pT2,light+0.1,true,avgZ1);
 const avgZ2=(pB1.z+pT2.z+pT1.z)/3 - t*2;
 addTriWithCustomZ(pB1,pT2,pT1,light-0.12,true,avgZ2);
 }
+}
+if(gapPct>0.05){
+const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale);
+const a1=(0/sides)*Math.PI*2+twist;
+const a2=(1/sides)*Math.PI*2+twist;
+const pB1=projectExact(Math.cos(a1)*rBotBase,yBot,Math.sin(a1)*rBotBase,cx,groundY,cosA,sinA,scale);
+const pB2=projectExact(Math.cos(a2)*rBotBase,yBot,Math.sin(a2)*rBotBase,cx,groundY,cosA,sinA,scale);
+addTri(pB2,pB1,pCenterBot,-1.1,false);
 }
 }
 const count=LIGHT_CONFIG.count;
@@ -948,7 +956,7 @@ const dist=1.0+(i%2)*0.15;
 const r=Math.max(22,baseRadius*1.275*dist)+(g.scale||1)*4;
 const gx=Math.cos(angle)*r, gz=Math.sin(angle)*r;
 const pBase=projectExact(gx,0,gz,cx,groundY,cosA,sinA,scale);
-const giftZ = pBase.z < 0 ? pBase.z - 50 : 10000;
+const giftZ = pBase.z >= 0 ? 5000 : pBase.z - 50;
 drawList.push({type:"gift",z:giftZ,sx:pBase.sx,syBottom:pBase.sy,persp:pBase.persp,gift:g});
 });
 drawList.sort((a,b)=>b.z-a.z);
