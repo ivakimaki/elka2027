@@ -737,7 +737,7 @@ ctx.restore();
 let santaActive=false, santaX=-100, santaY=-1000, santaVX=0, santaStartTime=0, santaCaughtThisRun=false;
 function initSanta(){
 const today=new Date().toISOString().slice(0,10);
-const lastDate=localStorage.getItem("santa_last_date");
+const lastDate=(state.santaLastDate || localStorage.getItem("santa_last_date"));
 if(lastDate===today) return;
 const delay=(SANTA_CONFIG.delayMinSec+Math.random()*(SANTA_CONFIG.delayMaxSec-SANTA_CONFIG.delayMinSec))*1000;
 setTimeout(()=>spawnSanta(),delay);
@@ -782,8 +782,11 @@ santaCaughtThisRun=true; santaActive=false;
 state.sparks+=SANTA_CONFIG.rewardSparks;
 addLights(SANTA_CONFIG.rewardLights);
 state.discountEnd=Date.now()+SANTA_CONFIG.discountDurationMs;
-localStorage.setItem("santa_last_date",new Date().toISOString().slice(0,10));
-const total=parseInt(localStorage.getItem("santa_total")||"0",10)+1;
+const today=new Date().toISOString().slice(0,10);
+state.santaLastDate=today;
+localStorage.setItem("santa_last_date",today);
+const total=Math.max(state.santaTotal || 0, parseInt(localStorage.getItem("santa_total") || "0", 10)) + 1;
+state.santaTotal=total;
 localStorage.setItem("santa_total",String(total));
 if(total>=5 && !state.unlockedStarColors.frost){ state.unlockedStarColors.frost=true; showToast(`🎅 Поймано 5 Дедов Морозов! Открыт эксклюзивный цвет звезды «Морозный иней»!`); }
 else showToast(`🎅 Дед Мороз пойман! +${SANTA_CONFIG.rewardSparks} 🔥, +${SANTA_CONFIG.rewardLights} огня и −30% на покупки за ⭐ на час!`);
@@ -1144,7 +1147,7 @@ starList.appendChild(row);
 });
 const colorGrid=document.getElementById("colorGrid");
 colorGrid.innerHTML="";
-const santaTotal=parseInt(localStorage.getItem("santa_total")||"0",10);
+const santaTotal=Math.max(state.santaTotal || 0, parseInt(localStorage.getItem("santa_total") || "0", 10));
 Object.keys(STAR_COLORS).forEach(key=>{
 const c=STAR_COLORS[key];
 const unlocked=!!state.unlockedStarColors[key];
