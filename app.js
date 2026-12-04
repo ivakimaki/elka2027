@@ -482,7 +482,10 @@ canvas.addEventListener("pointerdown",(e)=>{
 canvas.setPointerCapture(e.pointerId);
 activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 downPos={x:e.clientX,y:e.clientY,time:performance.now()};
-if(activePointers.size===1){ prevSingleX=e.clientX; prevSingleY=e.clientY; prevPinchDist=null; dragMode=null; dragAccumX=0; dragAccumY=0; }
+if(activePointers.size===1){
+   touchDownTime = performance.now(); lastMoveTime = touchDownTime; movedInTouch = false;
+   prevSingleX=e.clientX; prevSingleY=e.clientY; prevPinchDist=null; dragMode=null; dragAccumX=0; dragAccumY=0;
+}
 else if(activePointers.size===2){ const pts=Array.from(activePointers.values()); prevPinchDist=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y); prevSingleX=null; prevSingleY=null; dragMode=null; }
 });
 canvas.addEventListener("pointermove",(e)=>{
@@ -492,7 +495,18 @@ if(activePointers.size===1 && prevSingleX!==null){
 const dx=e.clientX-prevSingleX, dy=e.clientY-prevSingleY;
 prevSingleX=e.clientX; prevSingleY=e.clientY;
 if(dragMode===null){ dragAccumX+=Math.abs(dx); dragAccumY+=Math.abs(dy); if(dragAccumX+dragAccumY>6) dragMode=dragAccumX>dragAccumY?'rotate':'pan'; }
-if(dragMode==='rotate'){ rotY+=dx*0.0095; autoSpin=0.1; }
+if(dragMode==='rotate'){
+     movedInTouch = true;
+     const nowMove = performance.now();
+     const dtMove = Math.max(0.008, Math.min(0.08, (nowMove - lastMoveTime) / 1000));
+     lastMoveTime = nowMove;
+     const dAngle = dx * 0.0095;
+     rotY += dAngle;
+     const instVel = dAngle / dtMove;
+     if(Math.abs(instVel) > 0.15) spinDir = instVel >= 0 ? 1 : -1;
+     if(spinVel * instVel > 0) spinVel = clamp(spinVel + instVel * 0.35, -MAX_SPIN, MAX_SPIN);
+     else spinVel = clamp(spinVel * 0.3 + instVel * 0.65, -MAX_SPIN, MAX_SPIN);
+   }
 else if(dragMode==='pan'){ camPanY+=dy; clampPanY(); }
 } else if(activePointers.size===2){
 const pts=Array.from(activePointers.values());
