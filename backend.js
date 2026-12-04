@@ -112,6 +112,8 @@ function rowToSnapshot(row, gifts){
     dailyLastDate: row.daily_last_date || null,
     streakCount: row.streak_count ?? 0,
     discountEnd: row.discount_end || null,
+    santaLastDate: row.santa_last_date || null,
+    santaTotal: row.santa_total ?? 0,
     groundGifts: (gifts||[]).map(giftRowToGroundGift),
   };
 }
