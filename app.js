@@ -862,13 +862,13 @@ const litBoost=LIGHT_CONFIG.treeLit*Math.min(1,LIGHT_CONFIG.count/45)*4.5;
 function addTri(p1,p2,p3,shade,allowFrost){
 const avgZ=(p1.z+p2.z+p3.z)/3;
 const zShade = avgZ > 0 ? avgZ * 0.12 : 0;
-const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0) - zShade,6,58);
+const l=clamp(baseL+shade*contr+(shade>-0.3 && shade>-0.8?litBoost:0) - zShade,3.5,58);
 drawList.push({ type:"poly", z:avgZ, pts:[p1,p2,p3], fill:`hsl(${hue},48%,${l.toFixed(1)}%)`, stroke:(allowFrost && frostAlpha>0.02)?`rgba(210,240,255,${(frostAlpha*(shade>0?0.9:0.3)).toFixed(2)})`:null });
 }
 function addTriWithCustomZ(p1,p2,p3,shade,allowFrost,customZ){
 const avgZ=(p1.z+p2.z+p3.z)/3;
 const zShade = avgZ > 0 ? avgZ * 0.12 : 0;
-const l=clamp(baseL+shade*contr+(shade>-0.3?litBoost:0) - zShade,6,58);
+const l=clamp(baseL+shade*contr+(shade>-0.3 && shade>-0.8?litBoost:0) - zShade,3.5,58);
 drawList.push({ type:"poly", z:customZ, pts:[p1,p2,p3], fill:`hsl(${hue},48%,${l.toFixed(1)}%)`, stroke:(allowFrost && frostAlpha>0.02)?`rgba(210,240,255,${(frostAlpha*(shade>0?0.9:0.3)).toFixed(2)})`:null });
 }
 const trunkTopY=trunkH+crownH*0.78;
@@ -897,7 +897,7 @@ const a2=((s+1)/sides)*Math.PI*2+twist;
 const aMid=(a1+a2)*0.5;
 const pB1=projectExact(Math.cos(a1)*rBot,yBot-edgeDrop,Math.sin(a1)*rBot,cx,groundY,cosA,sinA,scale);
 const pB2=projectExact(Math.cos(a2)*rBot,yBot-edgeDrop,Math.sin(a2)*rBot,cx,groundY,cosA,sinA,scale);
-const light=Math.sin(aMid+rotY+0.55);
+const light=Math.sin(aMid+rotY-0.85);
 let faceZ=0;
 if(rTop<=0.1){ const pApex=projectExact(0,yTop,0,cx,groundY,cosA,sinA,scale); const avgZ=(pB1.z+pB2.z+pApex.z)/3 - t*2; addTriWithCustomZ(pB1,pB2,pApex,light,true,avgZ); faceZ=avgZ; }
 else {
@@ -912,7 +912,7 @@ addTriWithCustomZ(pB1,pT2,pT1,light-0.12,true,avgZ2);
 const minZ = Math.min(pB1.z, pB2.z);
 const snowZ = minZ - 0.8 - t*2;
 drawList.push({type:"snowcap", z:snowZ, p1:pB1, p2:pB2});
-if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*2; addTriWithCustomZ(pB2,pB1,pCenterBot,-0.75,false,centerZ); }
+if(gapPct>0.05){ const pCenterBot=projectExact(0,yBot,0,cx,groundY,cosA,sinA,scale); const centerZ=(pB2.z+pB1.z+pCenterBot.z)/3 - t*2; addTriWithCustomZ(pB2,pB1,pCenterBot,-1.1,false,centerZ); }
 }
 }
 const count=LIGHT_CONFIG.count;
