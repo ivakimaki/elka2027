@@ -829,6 +829,14 @@ const skyGrad=ctx.createLinearGradient(0,0,0,H);
 skyGrad.addColorStop(0,"#050914"); skyGrad.addColorStop(0.65,"#0b1528"); skyGrad.addColorStop(1,"#101e36");
 ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,H);
 for(let i=0;i<starsBg.length;i++){ const s=starsBg[i]; const a=0.25+0.45*Math.sin(timeSec*1.4+s.p); ctx.fillStyle=`rgba(225,238,255,${a.toFixed(2)})`; ctx.fillRect(s.x,s.y,s.r,s.r); }
+const moonScale=clamp(0.85+0.15*camZoom,0.7,2.0);
+const moonX=W*0.5+(W*0.24)*moonScale, moonY=H*0.5+(-H*0.24)*moonScale-0.08*camPanY;
+const moonR=H*0.02*moonScale, haloR=moonR*4.2;
+const haloSprite=getGlowSprite("180, 215, 255");
+ctx.save(); ctx.globalAlpha=0.5; ctx.globalCompositeOperation="lighter";
+ctx.drawImage(haloSprite,moonX-haloR,moonY-haloR,haloR*2,haloR*2);
+ctx.restore();
+ctx.fillStyle="#fffef2"; ctx.beginPath(); ctx.arc(moonX,moonY,moonR,0,Math.PI*2); ctx.fill();
 const tGrowth=clamp((TREE_CONFIG.growthCm-45)/(250-45),0,1);
 const cx=W*0.5; const groundY=H*0.72+camPanY;
 const scale=(H*0.56/250)*camZoom;
@@ -844,6 +852,22 @@ const gapPct=lerp(TREE_CONFIG.gapSmall,TREE_CONFIG.gapLarge,tGrowth)/100;
 const droopVal=lerp(TREE_CONFIG.droopSmall,TREE_CONFIG.droopLarge,tGrowth)/100;
 const sides=TREE_CONFIG.sides;
 const cosA=Math.cos(rotY), sinA=Math.sin(rotY);
+const distBaseY=groundY-0.15*camPanY-12+20*camZoom;
+ctx.fillStyle="#16253b";
+for(let i=0;i<14;i++){
+const tx=(i/13)*W*1.12-W*0.06;
+const th=(H/7)+(Math.sin(i*1.7)*H*0.025);
+const tw=W*0.11;
+ctx.beginPath(); ctx.moveTo(tx-tw*0.5,distBaseY); ctx.lineTo(tx,distBaseY-th); ctx.lineTo(tx+tw*0.5,distBaseY); ctx.fill();
+}
+const nearBaseY=groundY-0.35*camPanY-4+20*camZoom;
+ctx.fillStyle="#070e19";
+for(let i=0;i<12;i++){
+const tx=(i/11)*W*1.14-W*0.07;
+const th=(H*0.10)+(Math.sin(i*2.2+0.8)*H*0.02);
+const tw=W*0.13;
+ctx.beginPath(); ctx.moveTo(tx-tw*0.5,nearBaseY); ctx.lineTo(tx,nearBaseY-th); ctx.lineTo(tx+tw*0.5,nearBaseY); ctx.fill();
+}
 ctx.fillStyle="#0e1a2e";
 ctx.beginPath(); ctx.ellipse(cx,groundY+34*camZoom,W*0.9*camZoom,52*camZoom,0,0,Math.PI*2); ctx.fill();
 if(!state.sceneReady){
