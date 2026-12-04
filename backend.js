@@ -145,6 +145,8 @@ function rowToPatch(row){
 function snapshotDiffToDbUpdate(diff){
   const u={};
   if(diff.sparks!==undefined) u.sparks=diff.sparks;
+  if(diff.santaLastDate!==undefined) u.santa_last_date=diff.santaLastDate;
+  if(diff.santaTotal!==undefined) u.santa_total=diff.santaTotal;
   if(diff.palette!==undefined) u.palette=diff.palette;
   if(diff.unlockedPalettes!==undefined) u.unlocked_palettes=diff.unlockedPalettes;
   if(diff.starColor!==undefined) u.star_color=diff.starColor;
