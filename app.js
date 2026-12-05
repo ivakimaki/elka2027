@@ -840,10 +840,13 @@ ctx.save(); ctx.globalAlpha=0.5; ctx.globalCompositeOperation="lighter";
 ctx.drawImage(haloSprite,moonX-haloR,moonY-haloR,haloR*2,haloR*2);
 ctx.restore();
 ctx.fillStyle="#fffef2"; ctx.beginPath(); ctx.arc(moonX,moonY,moonR,0,Math.PI*2); ctx.fill();
-const tGrowth=clamp((TREE_CONFIG.growthCm-45)/(250-45),0,1);
+const growthTarget=TREE_CONFIG.growthCm;
+if(growthSnapPending||Math.abs(growthTarget-visualGrowthCm)>40){ visualGrowthCm=growthTarget; growthSnapPending=false; }
+else { visualGrowthCm+=(growthTarget-visualGrowthCm)*Math.min(1,dt*3.2); if(Math.abs(growthTarget-visualGrowthCm)<0.4) visualGrowthCm=growthTarget; }
+const tGrowth=clamp((visualGrowthCm-45)/(250-45),0,1);
 const cx=W*0.5; const groundY=H*0.72+camPanY;
 const scale=(H*0.56/250)*camZoom;
-const totalH=TREE_CONFIG.growthCm;
+const totalH=visualGrowthCm;
 const trunkRatio=lerp(TREE_CONFIG.trunkHSmall,TREE_CONFIG.trunkHLarge,tGrowth)/100;
 const trunkH=totalH*trunkRatio;
 const crownH=totalH-trunkH;
