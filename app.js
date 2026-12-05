@@ -460,6 +460,7 @@ document.getElementById("confirmOk").addEventListener("click",()=>{ const cb=con
 document.getElementById("confirmCancel").addEventListener("click",()=>{ const cb=confirmCancelCb; hideConfirm(); if(cb) cb(); });
 
 let rotY=0.35, autoSpin=0.25, camZoom=1.0, camPanY=0;
+let visualGrowthCm=TREE_CONFIG.growthCm, growthSnapPending=true;
 const BASE_SPIN = 0.25, MAX_SPIN = 18.0; let spinVel = BASE_SPIN, spinDir = 1, lastMoveTime = 0, touchDownTime = 0, movedInTouch = false;
 const activePointers=new Map();
 let prevPinchDist=null, prevSingleX=null, prevSingleY=null, downPos=null;
